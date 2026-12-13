@@ -27,9 +27,11 @@ export const sendMail = async (m: Mail) => {
 		connectionTimeout: 10_000,
 		greetingTimeout: 10_000,
 		socketTimeout: 30_000,
-	});
+  });
+
 	const name = m.fromName?.replace(/[\r\n"<>]+/g, " ").trim();
-	return transport.sendMail({
+
+  return transport.sendMail({
 		from: name ? { name, address: from } : from,
 		to: m.to,
 		bcc: m.bcc,

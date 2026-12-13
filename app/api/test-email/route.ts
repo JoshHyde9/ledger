@@ -3,11 +3,10 @@ import { sendMail } from "@/lib/mail";
 
 export async function GET() {
 	try {
-		const mail = await sendMail({ to: "<test-email>", subject: "Hello", text: "World" });
+		await sendMail({ to: "noreply@example.com", subject: "Hello", text: "World" });
 
 		return NextResponse.json({
 			success: true,
-			messageId: mail.messageId,
 		});
 	} catch (error) {
 		console.error("Error sending email: ", error);

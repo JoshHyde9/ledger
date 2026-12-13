@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
+    "dev:docker": "docker compose --env-file .env.dev -f docker-compose.dev.yaml up --build",
+    "start:docker": "docker compose --env-file .env -f docker-compose.yaml up --build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio"

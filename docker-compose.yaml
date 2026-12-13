@@ -16,6 +16,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
 volumes:
   pg-data:
