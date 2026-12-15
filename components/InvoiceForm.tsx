@@ -1,16 +1,19 @@
 "use client";
+import { ArrowDown, FileText, List, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { FormDatePicker } from "@/components/FormDatePicker";
 import { Field, FormGrid } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { addDays, fmt, lineGst, lineNet, net, sum, today, useLedger, validAbn } from "@/lib/ledger";
 import type { Line, Tx } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Badge } from "./ui/badge";
+import { Separator } from "./ui/separator";
 
 type Kind = "tax" | "std"; // tax = tax invoice (charges GST), std = standard invoice (no GST)
 interface Row {
@@ -153,6 +156,9 @@ export function InvoiceForm({ editing, onDone }: { editing?: Tx; onDone?: () => 
 		<Card>
 			<CardHeader>
 				<CardTitle>{editing ? "Edit " + editing.ref : "New " + (tax ? "tax invoice" : "invoice")}</CardTitle>
+				<CardDescription>
+					{editing ? `Edit ${editing.ref}'s information.` : "Enter your business and customer information."}
+				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4">
 				<div role="group" aria-label="Document type" className="flex flex-col gap-2 sm:flex-row">
@@ -184,125 +190,308 @@ export function InvoiceForm({ editing, onDone }: { editing?: Tx; onDone?: () => 
 						so it appears on invoices.
 					</p>
 				)}
-				<FormGrid>
-					<Field l="Business name (optional)">
-						<Input list="businesses" value={f.business} onChange={(e) => fill("business", e.target.value)} />
-					</Field>
-					<Field l="Customer">
-						<Input list="customers" value={f.name} onChange={(e) => fill("name", e.target.value)} />
-					</Field>
-					<Field l="Customer ABN (optional)">
-						<Input value={f.abn} onChange={(e) => setF({ ...f, abn: e.target.value })} />
-					</Field>
-					<Field l="Customer email">
-						<Input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-					</Field>
-					<Field l="Customer address">
-						<Input value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} />
-					</Field>
-					<Field l="Issue date">
-						<FormDatePicker
-							value={f.date}
-							onChange={(date) => setF((s) => ({ ...s, date }))}
-							placeholder="Select issue date"
-						/>
-					</Field>
-					<Field l="Due date">
-						<FormDatePicker
-							value={f.due}
-							onChange={(date) => setF((s) => ({ ...s, due: date }))}
-							placeholder="Select due date"
-						/>
-					</Field>
-				</FormGrid>
-				<datalist id="customers">
-					{names.map((x) => (
-						<option key={x} value={x} />
-					))}
-				</datalist>
-				<datalist id="businesses">
-					{businesses.map((x) => (
-						<option key={x} value={x} />
-					))}
-				</datalist>
-				<div className="space-y-2">
-					{f.rows.map((r, i) => (
-						<div key={i} className="flex flex-wrap items-end gap-2">
-							<div className="min-w-48 flex-1">
-								<Field l="Description">
-									<Input value={r.desc} onChange={(e) => setRow(i, { desc: e.target.value })} />
-								</Field>
-							</div>
-							<div className="w-20">
-								<Field l="Qty">
+
+				<Separator />
+
+				<div className="space-y-6 md:p-5">
+					<section className="space-y-4">
+						<div className="flex items-center gap-2">
+							<FileText className="size-4 text-muted-foreground " />
+							<h3 className="font-semibold">Invoice Details</h3>
+						</div>
+
+						<div className="space-y-2">
+							<Field l="Customer name">
+								<Input
+									list="customers"
+									placeholder="Customer name"
+									value={f.name}
+									onChange={(e) => fill("name", e.target.value)}
+								/>
+							</Field>
+						</div>
+
+						<div className="grid gap-4 sm:grid-cols-2">
+							<div className="space-y-2">
+								<Field l="Business name">
 									<Input
-										type="number"
-										min="0"
-										step="any"
-										value={r.qty}
-										onChange={(e) => setRow(i, { qty: e.target.value })}
+										list="businesses"
+										placeholder="Customer's business name (optional)"
+										value={f.business}
+										onChange={(e) => fill("business", e.target.value)}
 									/>
 								</Field>
 							</div>
-							<div className="w-36">
-								<Field l={"Unit price" + (tax ? " (ex GST)" : "")}>
+
+							<div className="space-y-2">
+								<Field l="Customer ABN">
 									<Input
-										type="number"
-										min="0"
-										step="0.01"
-										value={r.price}
-										onChange={(e) => setRow(i, { price: e.target.value })}
+										value={f.abn}
+										placeholder="00 000 000 000 (optional)"
+										onChange={(e) => setF({ ...f, abn: e.target.value })}
 									/>
 								</Field>
 							</div>
-							{tax && (
-								<Label className="h-9 font-normal">
-									<Checkbox checked={r.gst} onCheckedChange={(v) => setRow(i, { gst: v === true })} /> GST
-								</Label>
-							)}
-							{f.rows.length > 1 && (
-								<Button
-									variant="ghost"
-									size="sm"
-									aria-label="Remove line"
-									onClick={() => setF((s) => ({ ...s, rows: s.rows.filter((_, j) => j !== i) }))}
-								>
-									✕
-								</Button>
-							)}
 						</div>
-					))}
-					<Button variant="outline" size="sm" onClick={() => setF((s) => ({ ...s, rows: [...s.rows, row()] }))}>
-						+ Add line
-					</Button>
+
+						<div className="space-y-2">
+							<Field l="Customer email">
+								<Input
+									type="email"
+									value={f.email}
+									placeholder="customer@example.com"
+									onChange={(e) => setF({ ...f, email: e.target.value })}
+								/>
+							</Field>
+						</div>
+
+						<div className="space-y-2">
+							<Field l="Customer address">
+								<Input
+									value={f.address}
+									placeholder="Street address, suburb, state and postcode"
+									onChange={(e) => setF({ ...f, address: e.target.value })}
+								/>
+							</Field>
+						</div>
+
+						<div className="grid gap-4 sm:grid-cols-2">
+							<div className="space-y-2">
+								<Field l="Issue Date">
+									<FormDatePicker
+										value={f.date}
+										onChange={(date) => setF((s) => ({ ...s, date }))}
+										placeholder="Select issue date"
+									/>
+								</Field>
+							</div>
+							<div className="space-y-2">
+								<Field l="Due Date">
+									<FormDatePicker
+										value={f.due}
+										onChange={(date) => setF((s) => ({ ...s, due: date }))}
+										placeholder="Select due date"
+									/>
+								</Field>
+							</div>
+						</div>
+					</section>
+
+					<Separator />
+
+					<datalist id="customers">
+						{names.map((x) => (
+							<option key={x} value={x} />
+						))}
+					</datalist>
+					<datalist id="businesses">
+						{businesses.map((x) => (
+							<option key={x} value={x} />
+						))}
+					</datalist>
+
+					{/* Invoice Items */}
+					<section className="space-y-4">
+						<div className="flex items-center justify-between gap-3">
+							<div className="flex items-center gap-2">
+								<List className="h-4 w-4 text-muted-foreground" />
+								<h3 className="font-semibold">Invoice items</h3>
+							</div>
+
+							<Badge variant="secondary">
+								{f.rows.length} {f.rows.length === 1 ? "item" : "items"}
+							</Badge>
+						</div>
+
+						{/* Desktop View */}
+						<div className="hidden overflow-hidden rounded-xl border sm:block">
+							<table className="w-full text-sm">
+								<thead className="border-b bg-muted/30 text-muted-foreground">
+									<tr>
+										<th className="px-3 py-2 text-left font-medium">Description</th>
+										<th className="w-20 px-3 py-2 text-left font-medium">Qty</th>
+										<th className="w-28 px-3 py-2 text-left font-medium">Price</th>
+										<th className="w-28 px-3 py-2 text-right font-medium">Total {tax ? "ex GST" : ""}</th>
+										<th className="w-10 px-2 py-2" />
+									</tr>
+								</thead>
+
+								<tbody className="divide-y">
+									{f.rows.map((r, i) => {
+										const amount = Number(r.qty) > 0 && Number(r.price) >= 0 ? Number(r.qty) * Number(r.price) : 0;
+
+										return (
+											<tr key={i}>
+												<td className="p-2">
+													<Input
+														value={r.desc}
+														aria-label="Item description"
+														placeholder="Description"
+														className="border-transparent bg-transparent shadow-none focus-visible:border-input focus-visible:bg-background"
+														onChange={(e) => setRow(i, { desc: e.target.value })}
+													/>
+												</td>
+
+												<td className="p-2">
+													<Input
+														aria-label="Quantity"
+														type="number"
+														min="0"
+														step="any"
+														value={r.qty}
+														onChange={(e) => setRow(i, { qty: e.target.value })}
+														className="border-transparent bg-transparent px-2 shadow-none focus-visible:border-input focus-visible:bg-background"
+													/>
+												</td>
+
+												<td className="p-2">
+													<Input
+														type="number"
+														min="0"
+														step="0.01"
+														value={r.price}
+														onChange={(e) => setRow(i, { price: e.target.value })}
+														className="border-transparent bg-transparent px-2 shadow-none focus-visible:border-input focus-visible:bg-background"
+													/>
+												</td>
+
+												<td className="px-3 py-2 text-right font-medium tabular-nums">{amount}</td>
+
+												{f.rows.length > 1 && (
+													<td className="p-2">
+														<Button
+															variant="ghost"
+															size="sm"
+															className="size-8 text-muted-foreground"
+															aria-label="Remove line"
+															onClick={() => setF((s) => ({ ...s, rows: s.rows.filter((_, j) => j !== i) }))}
+														>
+															✕
+														</Button>
+													</td>
+												)}
+											</tr>
+										);
+									})}
+								</tbody>
+							</table>
+						</div>
+
+						{/* Mobile View */}
+						<div className="space-y-3 sm:hidden">
+							{f.rows.map((r, i) => {
+								const amount = Number(r.qty) > 0 && Number(r.price) >= 0 ? Number(r.qty) * Number(r.price) : 0;
+
+								return (
+									<div key={i} className="space-y-3 rounded-xl border p-3">
+										<div className="flex items-center justify-between">
+											<Label>Description</Label>
+											{f.rows.length > 1 && (
+												<div className="p-2">
+													<Button
+														variant="ghost"
+														size="sm"
+														className="size-8 text-muted-foreground"
+														aria-label="Remove line"
+														onClick={() => setF((s) => ({ ...s, rows: s.rows.filter((_, j) => j !== i) }))}
+													>
+														✕
+													</Button>
+												</div>
+											)}
+										</div>
+
+										<Input
+											placeholder="Item description"
+											value={r.desc}
+											onChange={(e) => setRow(i, { desc: e.target.value })}
+										/>
+
+										<div className="grid grid-cols-2 gap-3">
+											<div className="space-y-2">
+												<Label>Qty</Label>
+												<Input
+													type="number"
+													min="0"
+													step="any"
+													value={r.qty}
+													onChange={(e) => setRow(i, { qty: e.target.value })}
+												/>
+											</div>
+
+											<div className="space-y-2">
+												<Label>Price</Label>
+												<Input
+													type="number"
+													min="0"
+													step="0.01"
+													placeholder="0.00"
+													value={r.price}
+													onChange={(e) => setRow(i, { price: e.target.value })}
+												/>
+											</div>
+										</div>
+
+										<div className="flex justify-between border-t pt-3 text-sm">
+											<span className="text-muted-foreground">Line total</span>
+											<span className="font-semibold tabular-nums">{fmt(amount)}</span>
+										</div>
+									</div>
+								);
+							})}
+						</div>
+
+						<Button
+							type="button"
+							variant="ghost"
+							size="sm"
+							className="px-2 text-muted-foreground hover:text-foreground"
+							onClick={() => setF((s) => ({ ...s, rows: [...s.rows, row()] }))}
+						>
+							<Plus className="size-4" />
+							Add line item
+						</Button>
+					</section>
+
+					<Separator />
+
+					{/* Totals */}
+					<section className="space-y-3">
+						<div className="flex justify-between text-sm">
+							<span className="text-muted-foreground">Subtotal (ex GST)</span>
+							<span className="tabular-nums">{fmt(n)}</span>
+						</div>
+
+						<div className="flex justify-between text-sm">
+							<span className="text-muted-foreground">GST</span>
+							<span className="tabular-nums">{fmt(g)}</span>
+						</div>
+
+						<Separator />
+
+						<div className="flex items-center justify-between gap-4 py-1">
+							<span className="font-semibold">Total AUD</span>
+							<span className="text-2xl font-bold tracking-tight tabular-nums">{fmt(n + g)}</span>
+						</div>
+					</section>
 				</div>
-				<div className="ml-auto w-64 space-y-1 text-sm">
-					{tax && (
-						<div className="flex justify-between">
-							<span>Subtotal</span>
-							<span>{fmt(n)}</span>
-						</div>
-					)}
-					{tax && (
-						<div className="flex justify-between">
-							<span>GST</span>
-							<span>{fmt(g)}</span>
-						</div>
-					)}
-					<div className="flex justify-between font-semibold">
-						<span>Total</span>
-						<span>{fmt(n + g)}</span>
-					</div>
-				</div>
-				{err && <p className="text-sm text-destructive">{err}</p>}
-				<div className="flex gap-2">
-					<Button onClick={save}>{editing ? "Save changes" : "Save " + (tax ? "tax invoice" : "invoice")}</Button>
-					{editing && (
-						<Button variant="outline" onClick={onDone}>
+
+				<Separator />
+
+				{/* Footer */}
+				<div className="flex items-center justify-end gap-3 p-4">
+					<div className="flex gap-2">
+						<Button type="button" variant="outline" onClick={onDone}>
 							Cancel
 						</Button>
-					)}
+
+						<Button type="button" onClick={save}>
+							{editing ? "Save changes" : "Save invoice"}
+						</Button>
+					</div>
 				</div>
+
+				<div className="text-center">{err && <p className="text-sm text-destructive">{err}</p>}</div>
 			</CardContent>
 		</Card>
 	);
