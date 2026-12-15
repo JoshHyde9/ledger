@@ -7,7 +7,7 @@ export type Mail = {
 	fromName?: string;
 	subject: string;
 	text: string;
-	// attachments: { fileName: string; content: Buffer; contentType: string }[];
+	attachments: { fileName: string; content: Buffer; contentType: string }[];
 };
 
 export const sendMail = async (m: Mail) => {
@@ -38,6 +38,6 @@ export const sendMail = async (m: Mail) => {
 		replyTo: m.replyTo,
 		subject: m.subject,
 		text: m.text,
-		// attachments: m.attachments,
+		attachments: m.attachments,
 	});
 };

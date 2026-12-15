@@ -48,6 +48,14 @@ export function InvoiceView() {
 					← Back
 				</Link>
 				<Button onClick={() => window.print()}>Print / Save as PDF</Button>
+				<a
+					href={`/api/invoices/${t.id}/pdf`}
+					target="_blank"
+					rel="noreferrer"
+					className={buttonVariants({ variant: "outline" })}
+				>
+					Download PDF
+				</a>
 			</div>
 			{issues.length > 0 && (
 				<div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300 print:hidden">

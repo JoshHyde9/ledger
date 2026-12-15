@@ -2,10 +2,19 @@
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import * as actions from "@/app/actions";
 import { defaultSettings } from "./defaults";
-import type { Aside, LegacyData, Line, Settings, State, Tx } from "./types";
+
+export {
+  fmt,
+  gst,
+  lineGst,
+  lineNet,
+  net,
+  sum
+} from "./money";
+
+import type { Aside, LegacyData, SendInput, SendResult, Settings, State, Tx } from "./types";
 
 export const pad = (n: number) => String(n).padStart(2, "0");
-export const fmt = (n: number) => n.toLocaleString("en-AU", { style: "currency", currency: "AUD" });
 const ymd = (d: Date) => `${d.getFullYear()} - ${pad(d.getMonth() + 1)} - ${pad(d.getDate())}`; // local date, not UTC
 export const today = () => ymd(new Date());
 export const addDays = (n: number) => {
@@ -14,12 +23,7 @@ export const addDays = (n: number) => {
 	return ymd(d);
 };
 
-export const lineNet = (l: Line) => l.qty * l.price;
-export const lineGst = (l: Line) => (l.gst ? l.qty * l.price * 0.1 : 0);
-export const net = (t: Tx) => (t.lines ? sum(t.lines, lineNet) : t.gst ? t.amt / 1.1 : t.amt);
-export const gst = (t: Tx) => t.amt - net(t);
 export const status = (t: Tx) => (t.paid ? "Paid" : t.due && t.due < today() ? "Overdue" : "Awaiting payment");
-export const sum = <T,>(a: T[], f: (t: T) => number) => a.reduce((s, t) => s + f(t), 0);
 
 // ABN check: subtract 1 from the first digit, weight the 11 digits, sum must divide by 89
 export const validAbn = (s: string) => {
@@ -73,6 +77,7 @@ export interface Actions {
 	sample: () => void;
 	sampleBank: () => void;
 	importLegacy: (d: LegacyData) => Promise<boolean>;
+	sendInvoice: (txId: number, input: SendInput) => Promise<SendResult>;
 }
 interface LedgerCtx {
 	S: State;
@@ -180,6 +185,22 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
 			run(actions.sampleBank(today()));
 		},
 		importLegacy: (d) => run(actions.importLegacy(d)),
+		sendInvoice: async (id, input) => {
+			try {
+				const r = await actions.sendInvoice(id, input);
+
+				setS(r.S);
+				setError("");
+				return r.result;
+			} catch (e) {
+				fail(e);
+
+				return {
+					ok: false,
+					error: "Something went wrong sending that. Check the server log.",
+				};
+			}
+		},
 	};
 	return <Ctx.Provider value={{ S, A, ready, error, settings, setSettings }}>{children}</Ctx.Provider>;
 }
