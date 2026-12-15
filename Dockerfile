@@ -1,3 +1,4 @@
+
 # -----------------------------------------------
 # Base
 # -----------------------------------------------
@@ -15,16 +16,26 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
 # -----------------------------------------------
+# Migration
+# -----------------------------------------------
+FROM deps AS migrator
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+COPY . .
+
+CMD ["bun", "run", "db:migrate"]
+
+# -----------------------------------------------
 # Development
 # -----------------------------------------------
 FROM deps AS development
 
 WORKDIR /app
 
-# Ensure development dependencies are installed
 ENV NODE_ENV=development
-
-RUN bun install --frozen-lockfile
 
 COPY . .
 
