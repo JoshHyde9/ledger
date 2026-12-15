@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { FormDatePicker } from "@/components/FormDatePicker";
 import { Field, FormGrid } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,6 +43,7 @@ export function InvoiceForm({ editing, onDone }: { editing?: Tx; onDone?: () => 
 		due: addDays(14),
 		rows: [row()],
 	});
+
 	const init = () => {
 		if (!editing) return blank();
 		// Older invoices have no line items, so show their total as a single line
@@ -67,6 +69,7 @@ export function InvoiceForm({ editing, onDone }: { editing?: Tx; onDone?: () => 
 	};
 	const [f, setF] = useState(init),
 		[err, setErr] = useState("");
+
 	const setRow = (i: number, p: Partial<Row>) =>
 		setF((s) => ({ ...s, rows: s.rows.map((r, j) => (j === i ? { ...r, ...p } : r)) }));
 	const names = [...new Set(S.tx.filter((t) => t.type === "inv").map((t) => t.party))];
@@ -92,6 +95,7 @@ export function InvoiceForm({ editing, onDone }: { editing?: Tx; onDone?: () => 
 			};
 		});
 	};
+
 	const ls = f.rows.map((r) => toLine(r, tax)),
 		n = sum(ls, lineNet),
 		g = sum(ls, lineGst);
@@ -197,10 +201,18 @@ export function InvoiceForm({ editing, onDone }: { editing?: Tx; onDone?: () => 
 						<Input value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} />
 					</Field>
 					<Field l="Issue date">
-						<Input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} />
+						<FormDatePicker
+							value={f.date}
+							onChange={(date) => setF((s) => ({ ...s, date }))}
+							placeholder="Select issue date"
+						/>
 					</Field>
 					<Field l="Due date">
-						<Input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} />
+						<FormDatePicker
+							value={f.due}
+							onChange={(date) => setF((s) => ({ ...s, due: date }))}
+							placeholder="Select due date"
+						/>
 					</Field>
 				</FormGrid>
 				<datalist id="customers">
