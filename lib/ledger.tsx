@@ -15,7 +15,7 @@ export {
 import type { Aside, LegacyData, SendInput, SendResult, Settings, State, Tx } from "./types";
 
 export const pad = (n: number) => String(n).padStart(2, "0");
-const ymd = (d: Date) => `${d.getFullYear()} - ${pad(d.getMonth() + 1)} - ${pad(d.getDate())}`; // local date, not UTC
+const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; // local date, not UTC
 export const today = () => ymd(new Date());
 export const addDays = (n: number) => {
 	const d = new Date();
