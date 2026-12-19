@@ -15,7 +15,8 @@ interface FormDatePickerProps {
 }
 
 export function FormDatePicker({ value, onChange, placeholder = "Select date" }: FormDatePickerProps) {
-	const selected = value ? parse(value, "yyyy - MM - dd", new Date()) : undefined;
+
+  const selected = value ? parse(value, "yyyy-MM-dd", new Date()) : undefined;
 
 	return (
 		<Popover>
@@ -34,7 +35,7 @@ export function FormDatePicker({ value, onChange, placeholder = "Select date" }:
 				<Calendar
 					mode="single"
 					selected={selected}
-					onSelect={(date) => onChange(date ? format(date, "yyyy - MM - dd") : "")}
+					onSelect={(date) => onChange(date ? format(date, "yyyy-MM-dd") : "")}
 				/>
 			</PopoverContent>
 		</Popover>
