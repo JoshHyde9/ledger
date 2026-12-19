@@ -31,7 +31,10 @@ function Inner({ children }: { children: ReactNode }) {
 							href={`/${h}`}
 							className={cn(
 								"border-b-[3px] border-transparent px-3.5 py-4 text-sm whitespace-nowrap text-slate-300 transition-colors hover:text-white",
-								(p === `/${h}` || (h === "sales" && p.startsWith("/invoices"))) && "border-primary text-white",
+								(p === `/${h}` ||
+									(h === "sales" && p.startsWith("/invoices")) ||
+									(h === "purchases" && p.startsWith("/purchases/"))) &&
+									"border-primary text-white",
 							)}
 						>
 							{l}
@@ -40,7 +43,11 @@ function Inner({ children }: { children: ReactNode }) {
 				</nav>
 			</header>
 			<main className="mx-auto max-w-5xl px-4 pt-5 pb-16 print:p-0">
-				{error && <div className="mb-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
+				{error && (
+					<div className="mb-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+						{error}
+					</div>
+				)}
 				{ready ? children : null}
 			</main>
 		</>

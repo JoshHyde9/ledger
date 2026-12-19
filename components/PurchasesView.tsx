@@ -345,9 +345,9 @@ export function PurchasesView() {
 											</TableCell>
 											<TableCell>
 												{b ? (
-													<span className="text-sm">
-														{b.date} · {fmt(Math.abs(b.amt))}
-													</span>
+													<Link href={`/purchases/${t.id}`} className="text-sm text-primary hover:underline">
+														{b.date} · {fmt(Math.abs(b.amt))} · View
+													</Link>
 												) : (
 													<span className="text-muted-foreground">Not matched</span>
 												)}
