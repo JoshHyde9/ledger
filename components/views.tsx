@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
+import { ExportCard } from "@/components/ExportCard";
 import { Field, FormGrid, Page } from "@/components/form-bits";
 import { InvoiceForm } from "@/components/InvoiceForm";
 import { SetAside } from "@/components/SetAside";
@@ -667,6 +668,8 @@ export function Reports() {
 					<Row bold a={gc >= gp ? "Net GST payable" : "Net GST refundable"} b={fmt(Math.abs(gc - gp))} />
 				</CardContent>
 			</Card>
+
+			<ExportCard />
 		</Page>
 	);
 }
