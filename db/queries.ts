@@ -1,8 +1,20 @@
-import { and, asc, eq, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull, isNull, ne } from "drizzle-orm";
+import { DEFAULT_CATEGORIES } from "@/lib/categories";
 import { defaultSettings } from "../lib/defaults";
-import type { Aside, BankLine, InvoiceEmail, LegacyData, Receipt, Settings, State, Tx, TxType } from "../lib/types";
+import type {
+	Aside,
+	BankLine,
+	Category,
+	InvoiceEmail,
+	LegacyData,
+	Receipt,
+	Settings,
+	State,
+	Tx,
+	TxType,
+} from "../lib/types";
 import { db } from "./index";
-import { bankLines, invoiceEmails, receipts, settings, transactions } from "./schema";
+import { bankLines, categories, invoiceEmails, receipts, settings, transactions } from "./schema";
 
 type Q = { select: typeof db.select };
 type NewTx = Omit<Tx, "id" | "ref" | "paid" | "paidDate">;
@@ -21,6 +33,7 @@ const toTx = (r: typeof transactions.$inferSelect): Tx => ({
 	paidDate: r.paidDate ?? undefined,
 	lines: r.lines ?? undefined,
 	customer: r.customer ?? undefined,
+	categoryId: r.categoryId ?? undefined,
 });
 const toBank = (r: typeof bankLines.$inferSelect): BankLine => ({
 	id: r.id,
@@ -34,8 +47,23 @@ const toBank = (r: typeof bankLines.$inferSelect): BankLine => ({
 	transferredOn: r.transferredOn ?? undefined,
 });
 
+const toCategory = (r: typeof categories.$inferSelect): Category => ({
+	id: r.id,
+	name: r.name,
+	ato: r.ato,
+	archived: r.archived,
+});
+
+// Create categories on fist time startup
+export const seedCategories = async () => {
+	const [r] = await db.select({ n: count() }).from(categories);
+	if (r.n === 0) {
+		await db.insert(categories).values(DEFAULT_CATEGORIES).onConflictDoNothing();
+	}
+};
+
 export async function getLedger(): Promise<State> {
-	const [tx, bank, rc, em] = await Promise.all([
+	const [tx, bank, rc, em, cats] = await Promise.all([
 		db.select().from(transactions).orderBy(asc(transactions.id)),
 		db.select().from(bankLines).orderBy(asc(bankLines.id)),
 		db
@@ -48,6 +76,7 @@ export async function getLedger(): Promise<State> {
 			.from(receipts)
 			.orderBy(asc(receipts.id)),
 		db.select().from(invoiceEmails).orderBy(asc(invoiceEmails.id)),
+		db.select().from(categories).orderBy(asc(categories.name)),
 	]);
 
 	const byTx = new Map<number, Receipt[]>();
@@ -79,6 +108,7 @@ export async function getLedger(): Promise<State> {
 			emails: mailsByTx.get(r.id),
 		})),
 		bank: bank.map(toBank),
+		categories: cats.map(toCategory),
 	};
 }
 
@@ -114,6 +144,7 @@ const row = (f: NewTx, ref: string, paidOn?: string) => ({
 	gst: f.gst,
 	lines: f.lines ?? null,
 	customer: f.customer ?? null,
+	categoryId: f.categoryId ?? null,
 	paid: !!paidOn,
 	paidDate: paidOn ?? null,
 });
@@ -189,10 +220,27 @@ export async function createFromLine(bid: number, party: string, g: boolean, asi
 			amt: Math.abs(b.amount),
 			gst: g,
 		};
+
 		const [n] = await t
 			.insert(transactions)
 			.values(row(f, await nextRef(t, type), b.date))
 			.returning({ id: transactions.id });
+
+		// Check if the new purchase's category from the same supplier is the same as the the previous purchase
+		if (type === "bill") {
+			const [prev] = await t
+				.select({ c: transactions.categoryId })
+				.from(transactions)
+				.where(and(eq(transactions.party, f.party), isNotNull(transactions.categoryId)))
+				.orderBy(desc(transactions.id))
+				.limit(1);
+
+			// If matches, set same category
+			if (prev.c) {
+				await t.update(transactions).set({ categoryId: prev.c }).where(eq(transactions.id, n.id));
+			}
+		}
+
 		await t
 			.update(bankLines)
 			.set({ status: "rec", txId: n.id, made: true, aside: aside ?? null, transferredOn: null })
@@ -335,4 +383,24 @@ export async function addInvoiceEmail(e: {
 		error: e.error ?? null,
 		messageId: e.messageId ?? null,
 	});
+}
+
+export const addCategory = async (name: string, ato: string) => {
+	await db.insert(categories).values({ name, ato }).onConflictDoNothing();
+};
+
+export const updateCategory = async (id: number, p: { name?: string; ato?: string; archived?: boolean }) => {
+	const set = {
+		...(p.name !== undefined && { name: p.name }),
+		...(p.ato !== undefined && { ato: p.ato }),
+		...(p.archived !== undefined && { archived: p.archived }),
+	};
+
+	if (Object.keys(set).length) {
+		await db.update(categories).set(set).where(eq(categories.id, id));
+	}
+};
+
+export async function setTxCategory(txId: number, categoryId: number | null) {
+	await db.update(transactions).set({ categoryId }).where(eq(transactions.id, txId));
 }

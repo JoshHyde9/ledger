@@ -1,5 +1,6 @@
 "use server";
 import * as q from "@/db/queries";
+import { ATO_GROUPS } from "@/lib/categories";
 import { renderInvoicePdf } from "@/lib/invoice-pdf";
 import { sendMail } from "@/lib/mail";
 import { cleanName, MAX_BYTES, sniffMime } from "@/lib/receipts";
@@ -71,6 +72,28 @@ export async function saveSettings(s: Settings) {
 export async function importLegacy(d: LegacyData) {
 	await q.importLegacy(d);
 	return loadAll();
+}
+
+const ATO = new Set<string>(ATO_GROUPS);
+
+export const setCategory = async (txId: number, categoryId: number | null) => {
+	await q.setTxCategory(txId, categoryId);
+	return ledger();
+};
+
+export async function addCategory(name: string, ato: string) {
+	const n = name.trim().slice(0, 60);
+	if (!n || !ATO.has(ato)) throw new Error("Enter a name and choose a tax return item.");
+	await q.addCategory(n, ato);
+	return ledger();
+}
+
+export async function updateCategory(id: number, p: { name?: string; ato?: string; archived?: boolean }) {
+	const name = p.name?.trim().slice(0, 60);
+	if (p.name !== undefined && !name) throw new Error("A category needs a name.");
+	if (p.ato !== undefined && !ATO.has(p.ato)) throw new Error("Unknown tax return item.");
+	await q.updateCategory(id, { name, ato: p.ato, archived: p.archived });
+	return ledger();
 }
 
 // Receipts: checked by the real file contents (not the name) and capped at 10 MB

@@ -4,12 +4,12 @@ import * as actions from "@/app/actions";
 import { defaultSettings } from "./defaults";
 
 export {
-  fmt,
-  gst,
-  lineGst,
-  lineNet,
-  net,
-  sum
+	fmt,
+	gst,
+	lineGst,
+	lineNet,
+	net,
+	sum,
 } from "./money";
 
 import type { Aside, LegacyData, SendInput, SendResult, Settings, State, Tx } from "./types";
@@ -65,6 +65,9 @@ export interface Actions {
 	updateTx: (id: number, f: Omit<Tx, "id" | "ref" | "paid" | "paidDate">) => void;
 	pay: (id: number) => void;
 	del: (id: number) => void;
+	setCategory: (txId: number, categoryId: number | null) => void;
+	addCategory: (name: string, ato: string) => void;
+	updateCategory: (id: number, p: { name?: string; ato?: string; archived?: boolean }) => void;
 	addBank: (lines: Parameters<typeof actions.addBank>[0]) => void;
 	reconcile: (bankId: number, txId: number, aside?: Aside) => void;
 	create: (bankId: number, party: string, gst: boolean, aside?: Aside) => void;
@@ -96,7 +99,7 @@ export const useLedger = (): LedgerCtx => {
 
 // State lives in Postgres. Each action calls a server action (app/actions.ts) and swaps in the fresh result.
 export function LedgerProvider({ children }: { children: ReactNode }) {
-	const [S, setS] = useState<State>({ tx: [], bank: [] });
+	const [S, setS] = useState<State>({ tx: [], bank: [], categories: [] });
 	const [settings, setSettingsState] = useState<Settings>(defaultSettings);
 	const [ready, setReady] = useState(false);
 	const [error, setError] = useState("");
@@ -150,6 +153,15 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
 		},
 		del: (id) => {
 			run(actions.del(id));
+		},
+		setCategory: (id, c) => {
+			run(actions.setCategory(id, c));
+		},
+		addCategory: (n, a) => {
+			run(actions.addCategory(n, a));
+		},
+		updateCategory: (id, p) => {
+			run(actions.updateCategory(id, p));
 		},
 		addBank: (l) => {
 			run(actions.addBank(l));

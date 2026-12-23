@@ -18,6 +18,7 @@ import { fmt, gst, net, type PeriodKey, pad, periods, status, sum, today, useLed
 import { asideTotal, calcAside } from "@/lib/tax";
 import type { Aside, BankLine, Tx, TxType } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { CategoryReport } from "./categories/CategoryReport";
 
 const pos = "text-emerald-600 dark:text-emerald-400",
 	neg = "text-destructive",
@@ -668,7 +669,7 @@ export function Reports() {
 					<Row bold a={gc >= gp ? "Net GST payable" : "Net GST refundable"} b={fmt(Math.abs(gc - gp))} />
 				</CardContent>
 			</Card>
-
+			<CategoryReport from={P[per][1]} />
 			<ExportCard />
 		</Page>
 	);

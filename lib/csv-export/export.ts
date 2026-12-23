@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { strToU8, Zip, ZipDeflate, ZipPassThrough } from "fflate";
 import { getLedger, getReceipt, getSettings } from "../../db/queries";
+import { categorySummary } from "../categories";
 import { renderInvoicePdf } from "../invoice-pdf";
 import { gst, lineGst, lineNet, net } from "../money";
 import { sniffMime } from "../receipts";
@@ -29,6 +30,8 @@ export async function exportZip(range: { from?: string; to?: string }) {
 	const sales = S.tx.filter((t) => t.type === "inv" && inRange(t.date)).sort(byDate);
 	const buys = S.tx.filter((t) => t.type === "bill" && inRange(t.date)).sort(byDate);
 	const lineOf = (t: Tx) => S.bank.find((b) => b.txId === t.id && b.st === "rec");
+	const catOf = (t: Tx) => S.categories.find((c) => c.id === t.categoryId);
+
 	// bank lines in the period, plus any line matched to an included item (a payment can land just after the period ends)
 	const wanted = new Set([
 		...S.bank.filter((b) => inRange(b.date)).map((b) => b.id),
@@ -160,6 +163,8 @@ export async function exportZip(range: { from?: string; to?: string }) {
 								t.ref,
 								t.party,
 								t.desc,
+								catOf(t)?.name,
+								catOf(t)?.ato,
 								dmy(t.date),
 								t.paid ? "Paid" : "Unpaid",
 								dmy(t.paidDate),
@@ -209,6 +214,29 @@ export async function exportZip(range: { from?: string; to?: string }) {
 						]),
 					]),
 				);
+
+				const cs = categorySummary(buys, S.categories, settings.gstRegistered);
+				const claimHead = settings.gstRegistered ? "Amount to claim (ex GST)" : "Amount to claim (incl GST)";
+
+				addText(
+					"expenses-by-category.csv",
+					csv([
+						["Category", "Tax return item", "Purchases", "GST", claimHead],
+						...cs.byCategory.map((r) => [r.name, r.ato, r.count, r.gst, r.amount]),
+						["Total", "", cs.byCategory.reduce((n, r) => n + r.count, 0), cs.gst, cs.total],
+					]),
+				);
+				addText(
+					"expenses-by-tax-item.csv",
+					csv([
+						["Tax return item", "Purchases", claimHead],
+						...cs.byAto.map((r) => [r.ato, r.count, r.amount]),
+						...(cs.uncategorised
+							? [["Uncategorised (not in any item yet)", cs.uncategorised.count, cs.uncategorised.amount]]
+							: []),
+					]),
+				);
+
 				const sent = [...sales].flatMap((t) =>
 					(t.emails ?? []).map((e) => [
 						t.ref,
@@ -294,6 +322,7 @@ export async function exportZip(range: { from?: string; to?: string }) {
 						"FILES",
 						"sales.csv, invoice-lines.csv   Your invoices and their line items.",
 						"purchases.csv                Your purchases, with their receipt and bank statement details and a Claim-ready column.",
+						"expenses-by-category.csv, expenses-by-tax-item.csv   Your purchases totalled by category and by tax return item.",
 						"bank-lines.csv               The bank statement lines you imported and how each was reconciled.",
 						"invoices/                    A PDF of each sale, the same one that is emailed to customers.",
 						"receipts/                    The original receipt and tax invoice files, in a folder per purchase.",

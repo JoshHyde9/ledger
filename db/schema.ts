@@ -21,6 +21,14 @@ export const bankStatus = pgEnum("bank_status", ["open", "rec", "ign"]);
 const money = (name: string) => numeric(name, { precision: 12, scale: 2, mode: "number" });
 const day = (name: string) => date(name, { mode: "string" });
 
+// Expense categories, each tied to an item on the individual tax return
+export const categories = pgTable("categories", {
+	id: serial("id").primaryKey(),
+	name: text("name").notNull().unique(),
+	ato: text("ato").notNull().default("All other expenses"),
+	archived: boolean("archived").notNull().default(false),
+});
+
 export const transactions = pgTable(
 	"transactions",
 	{
@@ -37,6 +45,7 @@ export const transactions = pgTable(
 		paidDate: day("paid_date"),
 		lines: jsonb("lines").$type<Line[]>(), // invoice line items (price ex GST)
 		customer: jsonb("customer").$type<Customer>(),
+		categoryId: integer("category_id").references(() => categories.id, { onDelete: "set null" }),
 		createdAt: timestamp("created_at").notNull().defaultNow(),
 	},
 	(t) => [unique("transactions_type_ref_unique").on(t.type, t.ref)],

@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { fmt, useLedger, validAbn } from "@/lib/ledger";
 import { estimateTax } from "@/lib/tax";
 import type { LegacyData, Settings } from "@/lib/types";
+import { CategoriesCard } from "./categories/CategoriesCard";
 
 export function SettingsView() {
 	const { S, A, settings: s, setSettings } = useLedger();
@@ -86,7 +87,8 @@ export function SettingsView() {
 					</Field>
 					<p className="text-sm text-muted-foreground">Saved automatically.</p>
 				</CardContent>
-			</Card>
+      </Card>
+			<CategoriesCard />
 			<Card>
 				<CardHeader>
 					<CardTitle>Set-aside rates</CardTitle>

@@ -36,6 +36,13 @@
       "when": 1797313140615,
       "tag": "0004_fine_tombstone",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797997405398,
+      "tag": "0005_new_logan",
+      "breakpoints": true
     }
   ]
 }

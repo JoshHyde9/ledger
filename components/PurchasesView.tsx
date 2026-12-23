@@ -9,10 +9,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { suggestCategory } from "@/lib/categories";
 import { addDays, fmt, gst, status, today, useLedger } from "@/lib/ledger";
 import { ACCEPT, checkFile } from "@/lib/receipts";
 import type { Tx } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { CategorySelect } from "./categories/CategorySelect";
 import { FormDatePicker } from "./FormDatePicker";
 import { ReceiptDropzone } from "./ReceiptDropzone";
 
@@ -87,6 +89,7 @@ export function PurchasesView() {
 		due: addDays(14),
 		amt: "",
 		gst: true,
+		category: "",
 	});
 	const [form, setForm] = useState(blank),
 		[file, setFile] = useState<File | null>(null),
@@ -97,6 +100,7 @@ export function PurchasesView() {
 		setForm({ ...form, [k]: e.target.value });
 
 	const bills = S.tx.filter((t) => t.type === "bill");
+	const suggestion = suggestCategory(S.tx, S.categories, form.party);
 	const stmt = (t: Tx) => S.bank.find((b) => b.txId === t.id && b.st === "rec");
 	const hasReceipt = (t: Tx) => !!t.receipts?.length;
 	const ready = (t: Tx) => hasReceipt(t) && !!stmt(t);
@@ -134,6 +138,7 @@ export function PurchasesView() {
 				due: form.due.replace(/\s/g, ""),
 				amt,
 				gst: form.gst,
+				categoryId: form.category ? Number(form.category) : suggestion,
 			},
 			file ?? undefined,
 		);
@@ -205,6 +210,13 @@ export function PurchasesView() {
 					</Field>
 					<Field l="Description">
 						<Input value={form.desc} onChange={set("desc")} />
+					</Field>
+					<Field l="Category">
+						<CategorySelect
+							value={form.category}
+							onChangeAction={(value) => setForm({ ...form, category: value })}
+							suggestion={suggestion}
+						/>
 					</Field>
 					<Field l="Issue date">
 						<FormDatePicker
@@ -313,6 +325,7 @@ export function PurchasesView() {
 									<TableHead>Ref</TableHead>
 									<TableHead>Supplier</TableHead>
 									<TableHead>Description</TableHead>
+									<TableHead>Category</TableHead>
 									<TableHead>Date</TableHead>
 									<TableHead className="text-right">GST</TableHead>
 									<TableHead className="text-right">Total</TableHead>
@@ -332,6 +345,13 @@ export function PurchasesView() {
 											<TableCell>{t.ref}</TableCell>
 											<TableCell>{t.party}</TableCell>
 											<TableCell>{t.desc}</TableCell>
+											<TableCell>
+												<CategorySelect
+													compact
+													value={t.categoryId ? String(t.categoryId) : ""}
+													onChangeAction={(value) => A.setCategory(t.id, value ? Number(value) : null)}
+												/>
+											</TableCell>
 											<TableCell>{t.date}</TableCell>
 											<TableCell className="text-right">{t.gst ? fmt(gst(t)) : "—"}</TableCell>
 											<TableCell className="text-right">{fmt(t.amt)}</TableCell>

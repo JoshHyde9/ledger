@@ -15,7 +15,8 @@ export interface Tx {
 	lines?: Line[]; // invoice line items (price is ex GST); amt is the GST-inclusive total
 	customer?: Customer;
 	receipts?: Receipt[]; // receipts / tax invoices kept as evidence for this purchase
-	emails?: InvoiceEmail[];
+  emails?: InvoiceEmail[];
+  categoryId?: number; // expense category (purchases)
 }
 
 export interface BankLine {
@@ -32,7 +33,8 @@ export interface BankLine {
 
 export interface State {
 	tx: Tx[];
-	bank: BankLine[];
+  bank: BankLine[];
+  categories: Category[];
 }
 
 export interface Line {
@@ -41,12 +43,14 @@ export interface Line {
 	price: number;
 	gst: boolean;
 }
+
 export interface Customer {
 	business?: string;
 	abn?: string;
 	address?: string;
 	email?: string;
 }
+
 export interface Settings {
 	name: string;
 	abn: string;
@@ -106,3 +110,6 @@ export interface SendResult {
 	ok: boolean;
 	error?: string;
 }
+
+// An expense category, and the tax return item it belongs to
+export interface Category { id: number; name: string; ato: string; archived: boolean; }
