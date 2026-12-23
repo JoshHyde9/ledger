@@ -1,12 +1,11 @@
 "use client";
-import { ArrowDown, FileText, List, Plus, Trash2 } from "lucide-react";
+import { FileText, List, Plus } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { FormDatePicker } from "@/components/FormDatePicker";
-import { Field, FormGrid } from "@/components/form-bits";
+import { Field } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { addDays, fmt, lineGst, lineNet, net, sum, today, useLedger, validAbn } from "@/lib/ledger";

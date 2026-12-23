@@ -1,6 +1,7 @@
 "use client";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useLedger } from "@/lib/ledger";
+import { cn } from "@/lib/utils";
 
 // Pick an expense category. With a suggestion, the empty choice reads "Same as last time: X" and that is what gets used.
 export function CategorySelect({
@@ -24,7 +25,7 @@ export function CategorySelect({
 			aria-label="Category"
 			value={value}
 			onChange={(e) => onChangeAction(e.target.value)}
-			className={compact ? "h-8 w-48 text-xs" : undefined}
+			className={cn("cursor-pointer", compact && "h-8 w-48 text-xs")}
 		>
 			<option value="">{sug ? `Same as last time: ${sug.name}` : "Uncategorised"}</option>
 			{cats.map((c) => (

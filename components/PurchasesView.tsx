@@ -206,12 +206,12 @@ export function PurchasesView() {
 				</CardHeader>
 				<CardContent className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
 					<Field l="Supplier">
-						<Input value={form.party} onChange={set("party")} />
+						<Input value={form.party} onChange={set("party")} placeholder="e.g. Acme Supplies" />
 					</Field>
 					<Field l="Description">
-						<Input value={form.desc} onChange={set("desc")} />
+						<Input value={form.desc} onChange={set("desc")} placeholder="e.g. Office Supplies" />
 					</Field>
-					<Field l="Category">
+					<Field l="Category" className="space-y-2 md:pr-2 md:w-1/2 md:col-span-2">
 						<CategorySelect
 							value={form.category}
 							onChangeAction={(value) => setForm({ ...form, category: value })}
