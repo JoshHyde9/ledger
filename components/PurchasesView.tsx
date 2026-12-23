@@ -1,4 +1,5 @@
 "use client";
+import { FileText, ShoppingCartIcon } from "lucide-react";
 import Link from "next/link";
 import { type ChangeEvent, useState } from "react";
 import { Field, Page } from "@/components/form-bits";
@@ -202,9 +203,12 @@ export function PurchasesView() {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>New purchase</CardTitle>
+					<div className="flex items-center gap-2">
+						<ShoppingCartIcon className="size-4 text-muted-foreground " />
+						<CardTitle>New Purchase</CardTitle>
+          </div>
 				</CardHeader>
-				<CardContent className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
+				<CardContent className="grid grid-cols-1 gap-6 p-6 pt-0 md:grid-cols-2">
 					<Field l="Supplier">
 						<Input value={form.party} onChange={set("party")} placeholder="e.g. Acme Supplies" />
 					</Field>
