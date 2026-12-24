@@ -1,3 +1,3 @@
-'use client';
-import { Reports } from '@/components/views';
-export default Reports;
+"use client";
+import { ReportsView } from "@/components/views/ReportsView";
+export default ReportsView;
