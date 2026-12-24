@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
+import { type ChangeEvent, type ReactNode, useState } from "react";
+
+import { CategoryReport } from "@/components/categories/CategoryReport";
 import { ExportCard } from "@/components/ExportCard";
-import { Field, FormGrid, Page } from "@/components/form-bits";
+import { Field, FormGrid, Page, Row } from "@/components/form-bits";
 import { InvoiceForm } from "@/components/InvoiceForm";
-import { SetAside } from "@/components/SetAside";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,49 +14,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { parseBank } from "@/lib/bank";
+import { StatCard } from "@/components/util/StatCard";
 import { fmt, gst, net, type PeriodKey, pad, periods, status, sum, today, useLedger } from "@/lib/ledger";
-import { asideTotal, calcAside } from "@/lib/tax";
-import type { Aside, BankLine, Tx, TxType } from "@/lib/types";
-import { cn } from "@/lib/utils";
-import { CategoryReport } from "./categories/CategoryReport";
 
-const pos = "text-emerald-600 dark:text-emerald-400",
-	neg = "text-destructive",
-	warn = "text-amber-600 dark:text-amber-400";
+import { statusStyles } from "@/lib/styles";
+import { asideTotal } from "@/lib/tax";
+
+import type { Tx, TxType } from "@/lib/types";
 
 const Grid = ({ children }: { children: ReactNode }) => (
 	<div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">{children}</div>
 );
 const Empty = ({ children }: { children: ReactNode }) => (
 	<div className="p-4 text-center text-muted-foreground">{children}</div>
-);
-const Row = ({ a, b, bold, cls }: { a: ReactNode; b?: ReactNode; bold?: boolean; cls?: string }) => (
-	<div className={cn("flex justify-between gap-3 border-b py-1.5 last:border-0", bold && "font-semibold")}>
-		<span>{a}</span>
-		<span className={cls}>{b}</span>
-	</div>
-);
-const Stat = ({
-	label,
-	value,
-	cls,
-	sub,
-	subCls,
-}: {
-	label: string;
-	value: ReactNode;
-	cls?: string;
-	sub?: ReactNode;
-	subCls?: string;
-}) => (
-	<Card className="gap-1 py-4">
-		<CardContent>
-			<div className="text-sm text-muted-foreground">{label}</div>
-			<div className={cn("text-2xl font-semibold", cls)}>{value}</div>
-			{sub && <div className={cn("text-sm text-muted-foreground", subCls)}>{sub}</div>}
-		</CardContent>
-	</Card>
 );
 
 /* ---------- Dashboard ---------- */
@@ -107,35 +78,35 @@ export function Dashboard() {
 				</Card>
 			)}
 			<Grid>
-				<Stat
+				<StatCard
 					label="Owed to you"
 					value={fmt(sum(owed, (t) => t.amt))}
 					sub={od.length + " overdue"}
-					subCls={od.length ? neg : ""}
+					subCls={od.length ? statusStyles.neg : ""}
 				/>
-				<Stat
+				<StatCard
 					label="To move to tax account"
 					value={fmt(toMove)}
-					cls={toMove ? warn : pos}
+					cls={toMove ? statusStyles.warn : statusStyles.pos}
 					sub={
 						<Link href="/transfers" className="text-primary hover:underline">
 							View list
 						</Link>
 					}
 				/>
-				<Stat
+				<StatCard
 					label="Bank lines to reconcile"
 					value={open}
-					cls={open ? warn : pos}
+					cls={open ? statusStyles.warn : statusStyles.pos}
 					sub={
 						<Link href="/bank" className="text-primary hover:underline">
 							Reconcile now
 						</Link>
 					}
 				/>
-				<Stat label="Bills to pay" value={fmt(sum(pay, (t) => t.amt))} sub={pay.length + " outstanding"} />
-				<Stat label="Income this FY (ex GST)" value={fmt(sum(inv.filter(fy), net))} cls={pos} />
-				<Stat label="Profit this FY" value={fmt(sum(inv.filter(fy), net) - sum(bil.filter(fy), net))} />
+				<StatCard label="Bills to pay" value={fmt(sum(pay, (t) => t.amt))} sub={`${pay.length} outstanding`} />
+				<StatCard label="Income this FY (ex GST)" value={fmt(sum(inv.filter(fy), net))} cls={statusStyles.pos} />
+				<StatCard label="Profit this FY" value={fmt(sum(inv.filter(fy), net) - sum(bil.filter(fy), net))} />
 			</Grid>
 			<Card>
 				<CardHeader>
@@ -174,7 +145,7 @@ export function Dashboard() {
 								key={t.id}
 								a={t.ref + " · " + t.party}
 								b={(t.type === "inv" ? "+" : "−") + fmt(t.amt)}
-								cls={t.type === "inv" ? pos : neg}
+								cls={t.type === "inv" ? statusStyles.pos : statusStyles.neg}
 							/>
 						))
 					) : (
@@ -322,270 +293,6 @@ function List({ type }: { type: TxType }) {
 export const Sales = () => <List type="inv" />;
 export const Purchases = () => <List type="bill" />;
 
-/* ---------- Bank reconciliation ---------- */
-function BLine({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) {
-	const { S, A, settings } = useLedger(),
-		inc = b.amt > 0,
-		type = inc ? "inv" : "bill",
-		a = Math.abs(b.amt);
-	const w = b.desc
-		.toLowerCase()
-		.split(/\W+/)
-		.filter((x) => x.length > 2);
-	const c = S.tx
-		.filter((t) => t.type === type && !t.paid)
-		.map((t) => ({
-			t,
-			s: (Math.abs(t.amt - a) < 0.005 ? 2 : 0) + (w.some((x) => t.party.toLowerCase().includes(x)) ? 1 : 0),
-		}))
-		.sort((x, y) => y.s - x.s || Math.abs(x.t.amt - a) - Math.abs(y.t.amt - a));
-	const def = c.length && c[0].s >= 2 ? String(c[0].t.id) : "";
-	const [m, setM] = useState(def),
-		[name, setName] = useState(b.desc),
-		[g, setG] = useState(true);
-	const val = c.some((x) => String(x.t.id) === m) ? m : def;
-	return (
-		<Card>
-			<CardContent className="space-y-3">
-				<Row bold a={b.date + " · " + b.desc} b={fmt(b.amt)} cls={inc ? pos : neg} />
-				<FormGrid>
-					<Field l={"Match to " + (inc ? "an invoice" : "a bill")}>
-						<NativeSelect value={val} onChange={(e) => setM(e.target.value)}>
-							{!def && <option value="">Choose…</option>}
-							{c.map((x) => (
-								<option key={x.t.id} value={x.t.id}>
-									{x.s >= 2 ? "★ " : ""}
-									{x.t.ref} · {x.t.party} · {fmt(x.t.amt)}
-								</option>
-							))}
-						</NativeSelect>
-					</Field>
-					<Button
-						disabled={!val}
-						onClick={() => {
-							const t = c.find((x) => String(x.t.id) === val)?.t;
-							const aside = inc && t ? calcAside(t.ref + " · " + t.party, b.amt, gst(t) / t.amt, settings) : undefined;
-							if (aside) onPaid(aside);
-							A.reconcile(b.id, Number(val), aside);
-						}}
-					>
-						Reconcile
-					</Button>
-				</FormGrid>
-				<FormGrid>
-					<Field l={"…or create " + (inc ? "a sale" : "an expense")}>
-						<Input value={name} onChange={(e) => setName(e.target.value)} />
-					</Field>
-					<div className="grid gap-2">
-						<Label className="font-normal">
-							<Checkbox checked={g} onCheckedChange={(v) => setG(v === true)} /> Includes GST
-						</Label>
-						<Button
-							variant="outline"
-							onClick={() => {
-								const aside = inc ? calcAside(name.trim() || b.desc, b.amt, g ? 1 / 11 : 0, settings) : undefined;
-								if (aside) onPaid(aside);
-								A.create(b.id, name.trim(), g, aside);
-							}}
-						>
-							Create &amp; reconcile
-						</Button>
-					</div>
-					<Button variant="outline" onClick={() => A.ignore(b.id)}>
-						Ignore (transfer etc.)
-					</Button>
-					<Button
-						variant="ghost"
-						onClick={() =>
-							confirm("Delete this bank line? Importing your statement again would bring it back.") &&
-							A.deleteBankLine(b.id)
-						}
-					>
-						Delete
-					</Button>
-				</FormGrid>
-			</CardContent>
-		</Card>
-	);
-}
-
-export function Bank() {
-	const { S, A } = useLedger(),
-		ref = useRef<HTMLInputElement>(null),
-		[msg, setMsg] = useState(""),
-		[notice, setNotice] = useState<Aside | null>(null);
-	const so = (a: BankLine, b: BankLine) => b.date.localeCompare(a.date);
-	const open = S.bank.filter((b) => b.st === "open").sort(so),
-		done = S.bank.filter((b) => b.st !== "open").sort(so);
-	const imp = () => {
-		const file = ref.current?.files?.[0];
-		if (!file) {
-			setMsg("Choose a CSV file first.");
-			return;
-		}
-		const r = new FileReader();
-		r.onload = () => {
-			const out = parseBank(String(r.result), S.bank);
-			if (out.error) {
-				setMsg(out.error);
-				return;
-			}
-			A.addBank(out.lines);
-			setMsg(out.lines.length + " lines imported" + (out.dup ? ", " + out.dup + " duplicates skipped" : "") + ".");
-		};
-		r.readAsText(file);
-	};
-	return (
-		<Page title="Bank reconciliation">
-			<Card>
-				<CardHeader>
-					<CardTitle>Import a bank statement</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-3">
-					<div className="flex flex-wrap items-center gap-2">
-						<Input type="file" ref={ref} accept=".csv,text/csv" className="max-w-xs" />
-						<Button onClick={imp}>Import CSV</Button>
-						<Button
-							variant="outline"
-							onClick={() => {
-								A.sampleBank();
-								setMsg("Added sample lines.");
-							}}
-						>
-							Try sample lines
-						</Button>
-					</div>
-					<p className="text-sm text-muted-foreground">
-						Download a CSV from your online banking. Supported: a header row (Date, Description, Amount, or Debit/Credit
-						columns) or the headerless Date, Amount, Description layout. Dates are read as day/month/year.
-					</p>
-					{msg && <p className="text-sm font-semibold">{msg}</p>}
-				</CardContent>
-			</Card>
-			{notice && <SetAside n={notice} onClose={() => setNotice(null)} />}
-			<Grid>
-				<Stat label="To reconcile" value={open.length} cls={open.length ? warn : pos} />
-				<Stat label="Reconciled" value={S.bank.filter((b) => b.st === "rec").length} />
-			</Grid>
-			{open.length > 0 && (
-				<div className="flex justify-end">
-					<Button
-						variant="outline"
-						size="sm"
-						onClick={() =>
-							confirm(
-								`Delete all ${open.length} bank lines still to reconcile? Importing your statement again would bring them back.`,
-							) && A.clearBankLines("open")
-						}
-					>
-						Delete all {open.length} lines to reconcile
-					</Button>
-				</div>
-			)}
-			{open.map((b) => (
-				<BLine key={b.id} b={b} onPaid={setNotice} />
-			))}
-			{!open.length && S.bank.length > 0 && (
-				<Card>
-					<CardContent>
-						<Empty>All caught up 🎉</Empty>
-					</CardContent>
-				</Card>
-			)}
-			{done.length > 0 && (
-				<Card>
-					<CardHeader>
-						<CardTitle>Done</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<p className="pb-2 text-xs text-muted-foreground">
-							Made a mistake? Undo puts a line back in To reconcile. If the line created a purchase or sale, that is
-							removed too. If it was matched to one, that goes back to unpaid.
-						</p>
-						{done.some((b) => b.st === "ign") && (
-							<div className="pb-2">
-								<Button
-									variant="outline"
-									size="sm"
-									onClick={() =>
-										confirm(
-											`Delete all ${done.filter((b) => b.st === "ign").length} ignored bank lines? Importing your statement again would bring them back.`,
-										) && A.clearBankLines("ign")
-									}
-								>
-									Delete all ignored lines ({done.filter((b) => b.st === "ign").length})
-								</Button>
-							</div>
-						)}
-						<Table>
-							<TableHeader>
-								<TableRow>
-									<TableHead>Date</TableHead>
-									<TableHead>Description</TableHead>
-									<TableHead className="text-right">Amount</TableHead>
-									<TableHead>Result</TableHead>
-									<TableHead />
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								{done.map((b) => {
-									const t = S.tx.find((x) => x.id === b.txId);
-									return (
-										<TableRow key={b.id}>
-											<TableCell>{b.date}</TableCell>
-											<TableCell>{b.desc}</TableCell>
-											<TableCell className="text-right">{fmt(b.amt)}</TableCell>
-											<TableCell>
-												{b.st === "rec"
-													? "Reconciled" + (t ? (b.made ? " · created " : " · matched to ") + t.ref : "")
-													: "Ignored"}
-											</TableCell>
-											<TableCell className="text-right">
-												<Button
-													variant="outline"
-													size="sm"
-													onClick={() => {
-														const n = t?.receipts?.length ?? 0;
-														if (
-															b.made &&
-															t &&
-															!confirm(
-																`Undo will delete ${t.ref} (${t.party}), which was created from this bank line${n ? `, along with its ${n} receipt file${n > 1 ? "s" : ""}` : ""}, and put the line back in To reconcile. Continue?`,
-															)
-														)
-															return;
-														A.undo(b.id);
-													}}
-												>
-													Undo
-												</Button>{" "}
-												{b.st === "ign" && (
-													<Button
-														variant="ghost"
-														size="sm"
-														aria-label="Delete line"
-														onClick={() =>
-															confirm(
-																"Delete this ignored bank line? Importing your statement again would bring it back.",
-															) && A.deleteBankLine(b.id)
-														}
-													>
-														✕
-													</Button>
-												)}
-											</TableCell>
-										</TableRow>
-									);
-								})}
-							</TableBody>
-						</Table>
-					</CardContent>
-				</Card>
-			)}
-		</Page>
-	);
-}
-
 /* ---------- Reports ---------- */
 function exportCsv(tx: Tx[]) {
 	const r = [["Ref", "Type", "Party", "Description", "Date", "Due", "Status", "Net", "GST", "Total"]].concat(
@@ -650,10 +357,10 @@ export function Reports() {
 				<CardContent>
 					<Row bold a="Income" />
 					<Rows a={inv} />
-					<Row bold a="Total income" b={fmt(I)} cls={pos} />
+					<Row bold a="Total income" b={fmt(I)} cls={statusStyles.pos} />
 					<Row bold a="Expenses" />
 					<Rows a={bil} />
-					<Row bold a="Total expenses" b={fmt(E)} cls={neg} />
+					<Row bold a="Total expenses" b={fmt(E)} cls={statusStyles.neg} />
 					<Row bold a="Net profit" b={fmt(I - E)} />
 				</CardContent>
 			</Card>

@@ -1,3 +1,3 @@
-'use client';
-import { Bank } from '@/components/views';
-export default Bank;
+"use client";
+import { BankView } from "@/components/views/BankView";
+export default BankView;
