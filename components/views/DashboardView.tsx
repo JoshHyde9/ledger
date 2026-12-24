@@ -12,7 +12,7 @@ import { fmt, useLedger } from "@/lib/ledger";
 import { statusStyles } from "@/lib/styles";
 
 export const DashboardView = () => {
-	const { S, A } = useLedger();
+	const { S, A, settings } = useLedger();
 
 	const {
 		outstandingInvoiceTotal,
@@ -26,7 +26,7 @@ export const DashboardView = () => {
 		monthlyActivity,
 		maxMonthlyAmount,
 		recentTransactions,
-	} = useMemo(() => getDashboardData(S.tx, S.bank), [S.tx, S.bank]);
+	} = useMemo(() => getDashboardData(S.tx, S.bank, settings.gstRegistered), [S.tx, S.bank, settings.gstRegistered]);
 
 	return (
 		<Page title="Dashboard">
@@ -70,7 +70,7 @@ export const DashboardView = () => {
 					}
 				/>
 				<StatCard label="Bills to pay" value={fmt(outstandingBillTotal)} sub={`${outstandingBillCount} outstanding`} />
-				<StatCard label="Income this FY (ex GST)" value={fmt(incomeThisFY)} cls={statusStyles.pos} />
+				<StatCard label="Income this FY" value={fmt(incomeThisFY)} cls={statusStyles.pos} />
 				<StatCard label="Profit this FY" value={fmt(profitThisFY)} />
 			</Grid>
 			<Card>

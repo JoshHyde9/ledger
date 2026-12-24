@@ -2,7 +2,7 @@ import { net, pad, periods, status, sum } from "@/lib/ledger";
 import { asideTotal } from "@/lib/tax";
 import type { BankLine, Tx } from "@/lib/types";
 
-export const getDashboardData = (transactions: Tx[], bankLines: BankLine[]) => {
+export const getDashboardData = (transactions: Tx[], bankLines: BankLine[], gstRegistered: boolean) => {
 	const invoices = transactions.filter((t) => t.type === "inv");
 	const bills = transactions.filter((t) => t.type === "bill");
 
@@ -12,15 +12,10 @@ export const getDashboardData = (transactions: Tx[], bankLines: BankLine[]) => {
 
 	const { fy } = periods();
 
-	const incomeThisFY = sum(
-		invoices.filter((t) => t.date >= fy[1]),
-		net,
-  );
+	const amount = gstRegistered ? net : (t: Tx) => t.amt;
 
-	const expensesThisFY = sum(
-		bills.filter((t) => t.date >= fy[1]),
-		net,
-	);
+	const incomeThisFY = sum(invoices.filter((t) => t.date >= fy[1]), amount);
+	const expensesThisFY = sum(bills.filter((t) => t.date >= fy[1]), amount);
 
 	const bankLinesToReconcile = bankLines.filter((b) => b.st === "open").length;
 
