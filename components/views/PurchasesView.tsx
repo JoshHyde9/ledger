@@ -15,9 +15,9 @@ import { addDays, fmt, gst, status, today, useLedger } from "@/lib/ledger";
 import { ACCEPT, checkFile } from "@/lib/receipts";
 import type { Tx } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { CategorySelect } from "./categories/CategorySelect";
-import { FormDatePicker } from "./FormDatePicker";
-import { ReceiptDropzone } from "./ReceiptDropzone";
+import { CategorySelect } from "../categories/CategorySelect";
+import { FormDatePicker } from "../FormDatePicker";
+import { ReceiptDropzone } from "../ReceiptDropzone";
 
 type Filter = "all" | "todo" | "ready";
 const tabs: [Filter, string][] = [

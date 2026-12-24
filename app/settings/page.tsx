@@ -1,3 +1,3 @@
-'use client';
-import { SettingsView } from '@/components/SettingsView';
+"use client";
+import { SettingsView } from "@/components/views/SettingsView";
 export default SettingsView;

@@ -1,5 +1,7 @@
 "use client";
 import { type ChangeEvent, useEffect, useState } from "react";
+
+import { CategoriesCard } from "@/components/categories/CategoriesCard";
 import { Field, FormGrid, Page } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,10 +9,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+
 import { fmt, useLedger, validAbn } from "@/lib/ledger";
 import { estimateTax } from "@/lib/tax";
 import type { LegacyData, Settings } from "@/lib/types";
-import { CategoriesCard } from "./categories/CategoriesCard";
 
 export function SettingsView() {
 	const { S, A, settings: s, setSettings } = useLedger();
@@ -87,7 +89,7 @@ export function SettingsView() {
 					</Field>
 					<p className="text-sm text-muted-foreground">Saved automatically.</p>
 				</CardContent>
-      </Card>
+			</Card>
 			<CategoriesCard />
 			<Card>
 				<CardHeader>
