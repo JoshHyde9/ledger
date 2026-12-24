@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+
 import { Field } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,12 +9,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+
 import { defaultEmail } from "@/lib/invoice-email";
 import { useLedger } from "@/lib/ledger";
 import type { SendResult, Tx } from "@/lib/types";
 
 // Emails one invoice (with its PDF attached) to one address
-export function SendInvoice({ tx, onClose }: { tx: Tx; onClose: () => void }) {
+export function SendInvoiceForm({ tx, onCloseAction }: { tx: Tx; onCloseAction: () => void }) {
 	const { A, settings } = useLedger();
 	const init = defaultEmail(tx, settings);
 	const [to, setTo] = useState(tx.customer?.email ?? ""),
@@ -93,7 +95,7 @@ export function SendInvoice({ tx, onClose }: { tx: Tx; onClose: () => void }) {
 							{busy ? "Sending…" : "Send email"}
 						</Button>
 					)}
-					<Button variant="outline" onClick={onClose}>
+					<Button variant="outline" onClick={onCloseAction}>
 						{res?.ok ? "Close" : "Cancel"}
 					</Button>
 				</div>

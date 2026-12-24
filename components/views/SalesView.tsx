@@ -1,13 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+
+import { InvoiceForm } from "@/components/form/InvoiceForm";
+import { SendInvoiceForm } from "@/components/form/SendInvoiceForm";
 import { Page } from "@/components/form-bits";
-import { InvoiceForm } from "@/components/InvoiceForm";
-import { SendInvoice } from "@/components/SendInvoice";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
 import { fmt, gst, status, useLedger } from "@/lib/ledger";
 import type { Tx } from "@/lib/types";
 
@@ -35,13 +37,13 @@ export function SalesView() {
 	return (
 		<Page title="Sales">
 			{sending && (
-				<SendInvoice
+				<SendInvoiceForm
 					key={sending.id}
 					tx={S.tx.find((x) => x.id === sending.id) ?? sending}
-					onClose={() => setSending(null)}
+					onCloseAction={() => setSending(null)}
 				/>
 			)}
-			<InvoiceForm key={editing?.id ?? "new"} editing={editing ?? undefined} onDone={() => setEditing(null)} />
+			<InvoiceForm key={editing?.id ?? "new"} editing={editing ?? undefined} onDoneAction={() => setEditing(null)} />
 			<div className="flex flex-wrap gap-2" role="group" aria-label="Filter sales">
 				{tabs.map(([k, l]) => (
 					<Button

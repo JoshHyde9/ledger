@@ -2,17 +2,19 @@
 import { FileText, List, Plus } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
-import { FormDatePicker } from "@/components/FormDatePicker";
+
+import { FormDatePicker } from "@/components/form/FormDatePicker";
 import { Field } from "@/components/form-bits";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+
 import { addDays, fmt, lineGst, lineNet, net, sum, today, useLedger, validAbn } from "@/lib/ledger";
 import type { Line, Tx } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Badge } from "./ui/badge";
-import { Separator } from "./ui/separator";
 
 type Kind = "tax" | "std"; // tax = tax invoice (charges GST), std = standard invoice (no GST)
 interface Row {
@@ -29,7 +31,7 @@ const toLine = (r: Row, tax: boolean): Line => ({
 });
 
 // Pass `editing` to change an unpaid invoice instead of creating a new one
-export function InvoiceForm({ editing, onDone }: { editing?: Tx; onDone?: () => void } = {}) {
+export function InvoiceForm({ editing, onDoneAction }: { editing?: Tx; onDoneAction?: () => void } = {}) {
 	const { S, A, settings } = useLedger(),
 		canTax = settings.gstRegistered;
 	const [kind, setKind] = useState<Kind>(editing ? (editing.gst ? "tax" : "std") : canTax ? "tax" : "std");
@@ -126,7 +128,7 @@ export function InvoiceForm({ editing, onDone }: { editing?: Tx; onDone?: () => 
 		};
 		if (editing) {
 			A.updateTx(editing.id, inv);
-			onDone?.();
+			onDoneAction?.();
 			return;
 		}
 		A.addTx(inv);
@@ -480,7 +482,7 @@ export function InvoiceForm({ editing, onDone }: { editing?: Tx; onDone?: () => 
 				{/* Footer */}
 				<div className="flex items-center justify-end gap-3 p-4">
 					<div className="flex gap-2">
-						<Button type="button" variant="outline" onClick={onDone}>
+						<Button type="button" variant="outline" onClick={onDoneAction}>
 							Cancel
 						</Button>
 

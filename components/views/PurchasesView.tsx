@@ -1,7 +1,11 @@
 "use client";
-import { FileText, ShoppingCartIcon } from "lucide-react";
+import { ShoppingCartIcon } from "lucide-react";
 import Link from "next/link";
 import { type ChangeEvent, useState } from "react";
+
+import { CategorySelect } from "@/components/categories/CategorySelect";
+import { FormDatePicker } from "@/components/form/FormDatePicker";
+import { ReceiptDropzone } from "@/components/form/ReceiptDropzone";
 import { Field, Page } from "@/components/form-bits";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -10,14 +14,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
 import { suggestCategory } from "@/lib/categories";
 import { addDays, fmt, gst, status, today, useLedger } from "@/lib/ledger";
 import { ACCEPT, checkFile } from "@/lib/receipts";
 import type { Tx } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { CategorySelect } from "../categories/CategorySelect";
-import { FormDatePicker } from "../FormDatePicker";
-import { ReceiptDropzone } from "../ReceiptDropzone";
 
 type Filter = "all" | "todo" | "ready";
 const tabs: [Filter, string][] = [
@@ -206,7 +208,7 @@ export function PurchasesView() {
 					<div className="flex items-center gap-2">
 						<ShoppingCartIcon className="size-4 text-muted-foreground " />
 						<CardTitle>New Purchase</CardTitle>
-          </div>
+					</div>
 				</CardHeader>
 				<CardContent className="grid grid-cols-1 gap-6 p-6 pt-0 md:grid-cols-2">
 					<Field l="Supplier">
