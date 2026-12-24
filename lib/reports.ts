@@ -1,31 +1,31 @@
-
 import { gst, net, status, sum } from "@/lib/ledger";
 import type { Tx } from "@/lib/types";
 
 // Group transactions by customer or supplier
-export function groupTransactions(transactions: Tx[]) {
+export function groupTransactions(transactions: Tx[], amount: (t: Tx) => number = net) {
 	const groups: Record<string, number> = {};
 
-	for (const transaction of transactions) {
-		groups[transaction.party] =
-			(groups[transaction.party] || 0) + net(transaction);
+	for (const t of transactions) {
+		groups[t.party] = (groups[t.party] || 0) + amount(t);
 	}
 
 	return Object.entries(groups).sort((a, b) => b[1] - a[1]);
 }
 
 // Calculate report figures
-export function getReportData(transactions: Tx[], from: string) {
+export function getReportData(transactions: Tx[], from: string, gstRegistered: boolean) {
 	const filtered = transactions.filter((t) => t.date >= from);
 
 	const invoices = filtered.filter((t) => t.type === "inv");
-	const bills = filtered.filter((t) => t.type === "bill");
+  const bills = filtered.filter((t) => t.type === "bill");
 
-	const income = sum(invoices, net);
-	const expenses = sum(bills, net);
+  const amount = gstRegistered ? net : (t: Tx) => t.amt;
 
-	const gstCollected = sum(invoices, gst);
-	const gstPaid = sum(bills, gst);
+  const income = sum(invoices, amount);
+	const expenses = sum(bills, amount);
+
+	const gstCollected = gstRegistered ? sum(invoices, gst) : 0;
+	const gstPaid = gstRegistered ? sum(bills, gst) : 0;
 
 	return {
 		invoices,
@@ -36,25 +36,14 @@ export function getReportData(transactions: Tx[], from: string) {
 		gstCollected,
 		gstPaid,
 		gstBalance: gstCollected - gstPaid,
-		salesByParty: groupTransactions(invoices),
-		purchasesByParty: groupTransactions(bills),
+		salesByParty: groupTransactions(invoices, amount),
+		purchasesByParty: groupTransactions(bills, amount),
 	};
 }
 
 // Export transactions to CSV
 export function exportTransactionsCsv(transactions: Tx[]) {
-	const headers = [
-		"Ref",
-		"Type",
-		"Party",
-		"Description",
-		"Date",
-		"Due",
-		"Status",
-		"Net",
-		"GST",
-		"Total",
-	];
+	const headers = ["Ref", "Type", "Party", "Description", "Date", "Due", "Status", "Net", "GST", "Total"];
 
 	const rows = transactions.map((t) => [
 		t.ref,
@@ -70,11 +59,7 @@ export function exportTransactionsCsv(transactions: Tx[]) {
 	]);
 
 	const csv = [headers, ...rows]
-		.map((row) =>
-			row
-				.map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
-				.join(","),
-		)
+		.map((row) => row.map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`).join(","))
 		.join("\n");
 
 	const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });

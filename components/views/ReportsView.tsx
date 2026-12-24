@@ -18,14 +18,17 @@ const PartyRows = ({ groups }: { groups: [string, number][] }) => {
 };
 
 export const ReportsView = () => {
-	const { S } = useLedger();
+	const { S, settings } = useLedger();
 
 	const periodOptions = periods();
 	const [period, setPeriod] = useState<PeriodKey>("fy");
 
 	const periodStart = periodOptions[period][1];
 
-	const report = useMemo(() => getReportData(S.tx, periodStart), [S.tx, periodStart]);
+	const report = useMemo(
+		() => getReportData(S.tx, periodStart, settings.gstRegistered),
+		[S.tx, periodStart, settings.gstRegistered],
+	);
 
 	const { income, expenses, profit, gstCollected, gstPaid, gstBalance, salesByParty, purchasesByParty } = report;
 
@@ -68,21 +71,24 @@ export const ReportsView = () => {
 			</Card>
 
 			{/* GST summary */}
-			<Card>
-				<CardHeader>
-					<CardTitle>
-						GST summary <span className="text-sm font-normal text-muted-foreground">(estimate, not a lodged BAS)</span>
-					</CardTitle>
-				</CardHeader>
+			{settings.gstRegistered && (
+				<Card>
+					<CardHeader>
+						<CardTitle>
+							GST summary{" "}
+							<span className="text-sm font-normal text-muted-foreground">(estimate, not a lodged BAS)</span>
+						</CardTitle>
+					</CardHeader>
 
-				<CardContent>
-					<Row a="GST collected on sales" b={fmt(gstCollected)} />
+					<CardContent>
+						<Row a="GST collected on sales" b={fmt(gstCollected)} />
 
-					<Row a="GST paid on purchases" b={fmt(gstPaid)} />
+						<Row a="GST paid on purchases" b={fmt(gstPaid)} />
 
-					<Row bold a={gstBalance >= 0 ? "Net GST payable" : "Net GST refundable"} b={fmt(Math.abs(gstBalance))} />
-				</CardContent>
-			</Card>
+						<Row bold a={gstBalance >= 0 ? "Net GST payable" : "Net GST refundable"} b={fmt(Math.abs(gstBalance))} />
+					</CardContent>
+				</Card>
+			)}
 
 			{/* Category breakdown */}
 			<CategoryReport from={periodStart} />
