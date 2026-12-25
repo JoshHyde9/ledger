@@ -31,7 +31,7 @@ export function FormDatePicker({ value, onChange, placeholder = "Select date" }:
 				</Button>
 			</PopoverTrigger>
 
-			<PopoverContent className="w-auto p-0 bg-accent" align="start">
+			<PopoverContent className="w-auto p-0 border-border bg-card text-card-foreground" align="start">
 				<Calendar
 					mode="single"
 					selected={selected}

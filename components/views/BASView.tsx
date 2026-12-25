@@ -79,7 +79,7 @@ export function BASView() {
 							<SelectTrigger>
 								<SelectValue />
 							</SelectTrigger>
-							<SelectContent className="bg-accent">
+							<SelectContent className="border-border bg-card text-card-foreground">
 								{Array.from({ length: 5 }, (_, i) => initialYear - i).map((y) => (
 									<SelectItem key={y} value={String(y)}>
 										{y}–{String(y + 1).slice(-2)}
@@ -95,7 +95,7 @@ export function BASView() {
 							<SelectTrigger>
 								<SelectValue />
 							</SelectTrigger>
-							<SelectContent className="bg-accent">
+							<SelectContent className="border-border bg-card text-card-foreground">
 								<SelectItem value="1">Q1 · July – September</SelectItem>
 								<SelectItem value="2">Q2 · October – December</SelectItem>
 								<SelectItem value="3">Q3 · January – March</SelectItem>
