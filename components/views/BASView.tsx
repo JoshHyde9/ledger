@@ -28,7 +28,7 @@ function quarterDates(year: number, quarter: number) {
 }
 
 export function BASView() {
-	const { S, settings } = useLedger();
+	const { S } = useLedger();
 
 	const now = new Date();
 	const initialYear = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
@@ -53,19 +53,6 @@ export function BASView() {
 			}),
 		[sales, purchases, period.start, period.end, payg],
 	);
-
-	if (!settings.gstRegistered) {
-		return (
-			<Card>
-				<CardContent className="py-10 text-center">
-					<h2 className="font-semibold">BAS unavailable</h2>
-					<p className="mt-2 text-sm text-muted-foreground">
-						You must be registered for GST to access BAS preparation.
-					</p>
-				</CardContent>
-			</Card>
-		);
-	}
 
 	return (
 		<div className="space-y-6">
