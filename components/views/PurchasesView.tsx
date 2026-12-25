@@ -20,6 +20,7 @@ import { addDays, fmt, gst, status, today, useLedger } from "@/lib/ledger";
 import { ACCEPT, checkFile } from "@/lib/receipts";
 import type { Tx } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { PurchaseCard } from "../purchases/PurchaseCard";
 
 type Filter = "all" | "todo" | "ready";
 const tabs: [Filter, string][] = [
@@ -322,7 +323,7 @@ export function PurchasesView() {
 				))}
 			</fieldset>
 
-			<Card>
+			{/*<Card>
 				<CardContent>
 					{rows.length ? (
 						<Table>
@@ -413,7 +414,45 @@ export function PurchasesView() {
 						</p>
 					)}
 				</CardContent>
-			</Card>
+			</Card>*/}
+
+			<div className="space-y-3">
+				{rows.length ? (
+					rows.map((t) => {
+						const s = status(t);
+						const b = stmt(t);
+
+						return (
+							<PurchaseCard
+								key={t.id}
+								purchase={t}
+								status={s}
+								statement={b}
+								hasReceipt={hasReceipt(t)}
+								receipt={<ReceiptCell t={t} />}
+								evidence={evidence(t)}
+								onCategoryChangeAction={(value) => A.setCategory(t.id, value ? Number(value) : null)}
+								onPayAction={() => A.pay(t.id)}
+								onDeleteAction={() =>
+									confirm(
+										hasReceipt(t)
+											? `Delete this purchase and its ${t.receipts?.length} receipt file(s)? You need to keep business records for at least 5 years.`
+											: "Delete this entry?",
+									) && A.del(t.id)
+								}
+							/>
+						);
+					})
+				) : (
+					<Card>
+						<CardContent className="p-8 text-center text-sm text-muted-foreground">
+							{bills.length
+								? "No purchases match this filter."
+								: "No purchases yet. Add one above, then attach its receipt."}
+						</CardContent>
+					</Card>
+				)}
+			</div>
 		</Page>
 	);
 }
