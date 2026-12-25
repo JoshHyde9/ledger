@@ -1,5 +1,6 @@
 import {
 	ArrowLeftRight,
+	Calculator,
 	ChartNoAxesCombined,
 	Landmark,
 	LayoutDashboard,
@@ -38,6 +39,11 @@ export const navigation = [
 		name: "Transfers",
 		href: "/transfers",
 		icon: ArrowLeftRight,
+	},
+	{
+		name: "BAS",
+		href: "/bas",
+		icon: Calculator,
 	},
 	{
 		name: "Settings",

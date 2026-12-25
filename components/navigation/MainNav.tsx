@@ -7,7 +7,7 @@ import { isActive, navigation } from "@/components/navigation/nav-links";
 import { ThemeToggle } from "@/components/navigation/ThemeToggle";
 import { cn } from "@/lib/utils";
 
-export const MainNav = () => {
+export const MainNav = ({ gstRegistered }: { gstRegistered: boolean }) => {
 	const pathname = usePathname();
 
 	return (
@@ -20,32 +20,34 @@ export const MainNav = () => {
 				</Link>
 
 				<nav className="hidden h-full items-center gap-1 lg:flex">
-					{navigation.map((item) => {
-						const active = isActive(pathname, item.href);
+					{navigation
+						.filter((item) => item.href !== "/bas" || gstRegistered)
+						.map((item) => {
+							const active = isActive(pathname, item.href);
 
-						return (
-							<Link
-								key={item.name}
-								href={item.href}
-								aria-current={active ? "page" : undefined}
-								className={cn(
-									"relative flex h-full items-center px-3 text-sm font-medium transition-colors hover:text-white",
-									active ? "text-white" : "text-white/65",
-									"after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors",
-									active ? "after:bg-primary dark:after:bg-primary" : "after:bg-transparent gover:after:bg-white/30",
-								)}
-							>
-								{item.name}
-							</Link>
-						);
-					})}
+							return (
+								<Link
+									key={item.name}
+									href={item.href}
+									aria-current={active ? "page" : undefined}
+									className={cn(
+										"relative flex h-full items-center px-3 text-sm font-medium transition-colors hover:text-white",
+										active ? "text-white" : "text-white/65",
+										"after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors",
+										active ? "after:bg-primary dark:after:bg-primary" : "after:bg-transparent gover:after:bg-white/30",
+									)}
+								>
+									{item.name}
+								</Link>
+							);
+						})}
 				</nav>
 
 				<div className="hidden lg:flex">
 					<ThemeToggle />
 				</div>
 
-				<MobileNav />
+				<MobileNav gstRegistered={gstRegistered} />
 			</div>
 		</header>
 	);

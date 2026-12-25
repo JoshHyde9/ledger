@@ -8,7 +8,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { cn } from "@/lib/utils";
 import { isActive, navigation } from "./nav-links";
 
-export const MobileNav = () => {
+export const MobileNav = ({ gstRegistered }: { gstRegistered: boolean }) => {
 	const pathname = usePathname();
 	const { theme, setTheme } = useTheme();
 	const [mounted, setMounted] = useState(false);
@@ -61,28 +61,30 @@ export const MobileNav = () => {
 
 				{/* Navigation links */}
 				<nav className="flex-1 space-y-1 overflow-y-auto p-3">
-					{navigation.map((item) => {
-						const active = isActive(pathname, item.href);
-						const Icon = item.icon;
+					{navigation
+						.filter((item) => item.href !== "/bas" || gstRegistered)
+						.map((item) => {
+							const active = isActive(pathname, item.href);
+							const Icon = item.icon;
 
-						return (
-							<SheetClose asChild key={item.name}>
-								<Link
-									href={item.href}
-									aria-current={active ? "page" : undefined}
-									className={cn(
-										"flex items-center gap-3 rounded-md border-l-2 px-3 py-3 text-sm font-medium transition-colors",
-										active
-											? "border-primary bg-white/10 text-white"
-											: "border-transparent text-white/65 hover:bg-white/5 hover:text-white",
-									)}
-								>
-									<Icon className="size-4.5" />
-									{item.name}
-								</Link>
-							</SheetClose>
-						);
-					})}
+							return (
+								<SheetClose asChild key={item.name}>
+									<Link
+										href={item.href}
+										aria-current={active ? "page" : undefined}
+										className={cn(
+											"flex items-center gap-3 rounded-md border-l-2 px-3 py-3 text-sm font-medium transition-colors",
+											active
+												? "border-primary bg-white/10 text-white"
+												: "border-transparent text-white/65 hover:bg-white/5 hover:text-white",
+										)}
+									>
+										<Icon className="size-4.5" />
+										{item.name}
+									</Link>
+								</SheetClose>
+							);
+						})}
 				</nav>
 
 				{/* Bottom appearance section */}

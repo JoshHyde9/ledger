@@ -4,10 +4,10 @@ import { LedgerProvider, useLedger } from "@/lib/ledger";
 import { MainNav } from "./navigation/MainNav";
 
 function Inner({ children }: { children: ReactNode }) {
-	const { ready, error } = useLedger();
+	const { ready, error, settings } = useLedger();
 	return (
 		<>
-			<MainNav />
+			<MainNav gstRegistered={settings.gstRegistered} />
 			<main className="mx-auto max-w-5xl px-4 pt-5 pb-16 print:p-0">
 				{error && (
 					<div className="mb-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">

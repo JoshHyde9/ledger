@@ -1,5 +1,6 @@
 "use server";
 import * as q from "@/db/queries";
+import { calculateBAS } from "@/lib/bas";
 import { ATO_GROUPS } from "@/lib/categories";
 import { renderInvoicePdf } from "@/lib/invoice-pdf";
 import { sendMail } from "@/lib/mail";
@@ -223,4 +224,32 @@ export async function sendInvoice(txId: number, input: SendInput): Promise<{ S: 
 			error,
 		},
 	};
+}
+
+export const getBASReport = async (input: { start: string; end: string; paygInstalments?: number }) => {
+	const settings = await q.getSettings();
+
+	if (!settings.gstRegistered) {
+		throw new Error("BAS is only available to GST-registered businesses.");
+	}
+
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(input.start) || !/^\d{4}-\d{2}-\d{2}$/.test(input.end) || input.start > input.end) {
+		throw new Error("Invalid BAS reporting period.");
+	}
+
+	const payg = input.paygInstalments ?? 0;
+
+	if (!Number.isFinite(payg) || payg < 0) {
+		throw new Error("Invalid PAYG instalment amount.");
+	}
+
+	const transactions = await q.getTransactionsForBAS();
+
+	return calculateBAS({
+		sales: transactions.filter((t) => t.type === "inv"),
+		purchases: transactions.filter((t) => t.type === "bill"),
+		start: input.start,
+		end: input.end,
+		paygInstalments: payg,
+	});
 }

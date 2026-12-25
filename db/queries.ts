@@ -404,3 +404,12 @@ export const updateCategory = async (id: number, p: { name?: string; ato?: strin
 export async function setTxCategory(txId: number, categoryId: number | null) {
 	await db.update(transactions).set({ categoryId }).where(eq(transactions.id, txId));
 }
+
+export const getTransactionsForBAS = async (): Promise<Tx[]> => {
+  const rows = await db
+    .select()
+    .from(transactions)
+    .orderBy(asc(transactions.id));
+
+  return rows.map(toTx);
+}
