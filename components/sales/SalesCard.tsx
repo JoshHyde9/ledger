@@ -38,9 +38,9 @@ export const SalesCard = ({
 	onDeleteAction,
 }: SalesCardProps) => {
 	return (
-		<Card className="border-border/70 shadow-sm">
-			<CardContent>
-				<div className="rounded-xl border bg-card p-4 transition-colors hover:border-border/80 sm:p-5">
+		<Card className="border-border/70 shadow-sm py-3 md:py-6">
+			<CardContent className="px-3 md:px-6">
+				<div className="rounded-xl border bg-card p-4 transition-colors hover:border-border/80 md:p-5">
 					{/* Header */}
 					<div className="flex flex-wrap items-start justify-between gap-4">
 						<div className="min-w-0 space-y-2">
@@ -105,7 +105,7 @@ export const SalesCard = ({
 
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
-									<Button variant="outline" size="icon" aria-label="More invoice actions">
+									<Button variant="outline" size="sm" aria-label="More invoice actions">
 										<MoreHorizontal className="size-4" />
 									</Button>
 								</DropdownMenuTrigger>
