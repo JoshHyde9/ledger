@@ -59,14 +59,6 @@ export async function transferAll(on: string) {
 	await q.markAllTransferred(on);
 	return ledger();
 }
-export async function sample(base: string) {
-	await q.seedSample(base);
-	return ledger();
-}
-export async function sampleBank(base: string) {
-	await q.seedSampleBank(base);
-	return ledger();
-}
 export async function saveSettings(s: Settings) {
 	await q.saveSettings(s);
 }

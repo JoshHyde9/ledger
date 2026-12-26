@@ -262,46 +262,6 @@ export async function undoLine(bid: number) {
 	});
 }
 
-const ago = (base: string, n: number) => {
-	const d = new Date(base + "T12:00:00Z");
-	d.setUTCDate(d.getUTCDate() - n);
-	return d.toISOString().slice(0, 10);
-};
-
-export async function seedSample(base: string) {
-	const rows: [TxType, string, string, number, number][] = [
-		["inv", "Harbour Cafe", "Website design", 40, 1650],
-		["inv", "Delta Fitness", "Monthly retainer", 20, 880],
-		["inv", "Oak & Co", "Logo package", 5, 550],
-		["bill", "Adobe", "Software subscription", 30, 82.5],
-		["bill", "Telstra", "Phone & internet", 10, 99],
-		["bill", "Officeworks", "Stationery", 3, 44],
-	];
-	for (const [i, [type, party, desc, n, amt]] of rows.entries()) {
-		const date = ago(base, n);
-		await db
-			.insert(transactions)
-			.values(
-				row(
-					{ type, party, desc, date, due: date, amt, gst: true },
-					await nextRef(db, type),
-					i % 3 === 0 ? date : undefined,
-				),
-			);
-	}
-}
-
-export async function seedSampleBank(base: string) {
-	const open = await db.select().from(transactions).where(eq(transactions.paid, false)).orderBy(asc(transactions.id));
-	const i = open.find((t) => t.type === "inv"),
-		b = open.find((t) => t.type === "bill");
-	const L: [string, number][] = [];
-	if (i) L.push([i.party + " payment", i.amount]);
-	if (b) L.push([b.party.toUpperCase() + " DIRECT DEBIT", -b.amount]);
-	L.push(["Monthly account fee", -12.5], ["Customer deposit", 300]);
-	await db.insert(bankLines).values(L.map(([description, amount]) => ({ date: base, description, amount })));
-}
-
 export async function importLegacy(d: LegacyData) {
 	await db.transaction(async (t) => {
 		const ids = new Map<number, number>(),

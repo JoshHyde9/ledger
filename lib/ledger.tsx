@@ -77,8 +77,6 @@ export interface Actions {
 	undo: (bankId: number) => void;
 	transfer: (bankId: number, done: boolean) => void;
 	transferAll: () => void;
-	sample: () => void;
-	sampleBank: () => void;
 	importLegacy: (d: LegacyData) => Promise<boolean>;
 	sendInvoice: (txId: number, input: SendInput) => Promise<SendResult>;
 }
@@ -189,12 +187,6 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
 		},
 		transferAll: () => {
 			run(actions.transferAll(today()));
-		},
-		sample: () => {
-			run(actions.sample(today()));
-		},
-		sampleBank: () => {
-			run(actions.sampleBank(today()));
 		},
 		importLegacy: (d) => run(actions.importLegacy(d)),
 		sendInvoice: async (id, input) => {

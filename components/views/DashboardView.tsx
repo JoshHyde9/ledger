@@ -33,12 +33,7 @@ export const DashboardView = () => {
 			{!S.tx.length && (
 				<Card>
 					<CardContent>
-						<EmptyCard>
-							No transactions yet. Add an invoice under Sales or a bill under Purchases, or{" "}
-							<Button size="sm" className="ml-1" onClick={A.sample}>
-								load sample data
-							</Button>
-						</EmptyCard>
+						<EmptyCard>No transactions yet. Add an invoice under Sales or a bill under Purchases.</EmptyCard>
 					</CardContent>
 				</Card>
 			)}

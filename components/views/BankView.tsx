@@ -138,15 +138,6 @@ export const BankView = () => {
 					<div className="flex flex-wrap items-center gap-2">
 						<Input type="file" ref={ref} accept=".csv,text/csv" className="max-w-xs" />
 						<Button onClick={imp}>Import CSV</Button>
-						<Button
-							variant="outline"
-							onClick={() => {
-								A.sampleBank();
-								setMsg("Added sample lines.");
-							}}
-						>
-							Try sample lines
-						</Button>
 					</div>
 					<p className="text-sm text-muted-foreground">
 						Download a CSV from your online banking. Supported: a header row (Date, Description, Amount, or Debit/Credit
