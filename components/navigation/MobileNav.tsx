@@ -10,14 +10,14 @@ import { isActive, navigation } from "./nav-links";
 
 export const MobileNav = ({ gstRegistered }: { gstRegistered: boolean }) => {
 	const pathname = usePathname();
-	const { theme, setTheme } = useTheme();
+	const { resolvedTheme, setTheme } = useTheme();
 	const [mounted, setMounted] = useState(false);
 
 	useEffect(() => {
 		setMounted(true);
 	}, []);
 
-	const isDark = theme === "dark";
+	const isDark = mounted && resolvedTheme === "dark";
 
 	return (
 		<Sheet>
@@ -37,23 +37,18 @@ export const MobileNav = ({ gstRegistered }: { gstRegistered: boolean }) => {
 			<SheetContent
 				side="right"
 				showCloseButton={false}
-				className="flex w-75 flex-col border-[#29415d] bg-[#0b2038] p-0 text-white sm:w-85"
+				className="flex w-75 flex-col border-border bg-background p-0 text-foreground sm:w-85"
 			>
 				{/* Header */}
-				<div className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5">
-					<SheetTitle className="flex items-center gap-2 text-lg font-semibold text-white">
+				<div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-5">
+					<SheetTitle className="flex items-center gap-2 text-lg font-semibold text-foreground">
 						<b className="py-3.5 text-lg whitespace-nowrap">
 							Ledger<span className="text-primary">.</span>
 						</b>
 					</SheetTitle>
 
 					<SheetClose asChild>
-						<Button
-							variant="ghost"
-							size="default"
-							aria-label="Close navigation menu"
-							className="text-white/70 hover:bg-white/10 hover:text-white"
-						>
+						<Button variant="ghost" size="default" aria-label="Close navigation menu" className="text-muted-foreground">
 							<X className="size-5" />
 						</Button>
 					</SheetClose>
@@ -73,10 +68,10 @@ export const MobileNav = ({ gstRegistered }: { gstRegistered: boolean }) => {
 										href={item.href}
 										aria-current={active ? "page" : undefined}
 										className={cn(
-											"flex items-center gap-3 rounded-md border-l-2 px-3 py-3 text-sm font-medium transition-colors",
+											"flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium transition-colors",
 											active
-												? "border-primary bg-white/10 text-white"
-												: "border-transparent text-white/65 hover:bg-white/5 hover:text-white",
+												? "bg-primary/10 text-primary"
+												: "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
 										)}
 									>
 										<Icon className="size-4.5" />
@@ -88,27 +83,25 @@ export const MobileNav = ({ gstRegistered }: { gstRegistered: boolean }) => {
 				</nav>
 
 				{/* Bottom appearance section */}
-				<div className="shrink-0 border-t border-white/10 p-4">
+				<div className="shrink-0 border-t border-border p-4">
 					<div className="flex items-center justify-between">
 						<div className="flex items-center gap-3">
-							{mounted && isDark ? <Moon className="size-5 text-white/70" /> : <Sun className="size-5 text-white/70" />}
+							{isDark ? (
+								<Moon className="size-5 text-muted-foreground" />
+							) : (
+								<Sun className="size-5 text-muted-foreground" />
+							)}
 
 							<div className="space-y-0.5">
-								<p className="text-sm font-medium text-white">Appearance</p>
-								<p className="text-xs text-white/50">
+								<p className="text-sm font-medium text-foreground">Appearance</p>
+								<p className="text-xs text-muted-foreground">
 									{mounted ? (isDark ? "Dark mode" : "Light mode") : "Loading theme..."}
 								</p>
 							</div>
 						</div>
 
-						<Button
-							variant="outline"
-							size="sm"
-							disabled={!mounted}
-							onClick={() => setTheme(isDark ? "light" : "dark")}
-							className="border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white"
-						>
-							{mounted && isDark ? (
+						<Button variant="outline" size="sm" disabled={!mounted} onClick={() => setTheme(isDark ? "light" : "dark")}>
+							{isDark ? (
 								<>
 									<Sun className="mr-2 size-4" />
 									Light
