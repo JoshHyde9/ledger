@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 
+import { BankCard } from "@/components/bank/BankCard";
 import { Field, FormGrid, Grid, Page, Row } from "@/components/form-bits";
 import { SetAside } from "@/components/SetAside";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyCard } from "@/components/util/EmptyCard";
 import { StatCard } from "@/components/util/StatCard";
 
@@ -22,20 +22,17 @@ import { findTransactionMatches } from "@/lib/transaction-matching";
 import type { Aside, BankLine } from "@/lib/types";
 
 const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
-  const { S, A, settings } = useLedger();
+	const { S, A, settings } = useLedger();
 
-  const isIncome = b.amt > 0;
+	const isIncome = b.amt > 0;
 
-  const { matches, defaultId } = useMemo(
-	() => findTransactionMatches(S.tx, b.amt, b.desc),
-	[S.tx, b.amt, b.desc],
-  );
+	const { matches, defaultId } = useMemo(() => findTransactionMatches(S.tx, b.amt, b.desc), [S.tx, b.amt, b.desc]);
 
-  const [m, setM] = useState(defaultId);
-  const [name, setName] = useState(b.desc);
-  const [g, setG] = useState(true);
+	const [m, setM] = useState(defaultId);
+	const [name, setName] = useState(b.desc);
+	const [g, setG] = useState(true);
 
-  const val = matches.some((x) => String(x.t.id) === m) ? m : defaultId;
+	const val = matches.some((x) => String(x.t.id) === m) ? m : defaultId;
 
 	return (
 		<Card>
@@ -57,7 +54,8 @@ const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
 						disabled={!val}
 						onClick={() => {
 							const t = matches.find((x) => String(x.t.id) === val)?.t;
-							const aside = isIncome && t ? calcAside(t.ref + " · " + t.party, b.amt, gst(t) / t.amt, settings) : undefined;
+							const aside =
+								isIncome && t ? calcAside(t.ref + " · " + t.party, b.amt, gst(t) / t.amt, settings) : undefined;
 							if (aside) onPaid(aside);
 							A.reconcile(b.id, Number(val), aside);
 						}}
@@ -181,19 +179,23 @@ export const BankView = () => {
 					<CardHeader>
 						<CardTitle>Done</CardTitle>
 					</CardHeader>
-					<CardContent>
-						<p className="pb-2 text-xs text-muted-foreground">
+
+					<CardContent className="space-y-3">
+						<p className="text-xs text-muted-foreground">
 							Made a mistake? Undo puts a line back in To reconcile. If the line created a purchase or sale, that is
 							removed too. If it was matched to one, that goes back to unpaid.
 						</p>
+
 						{done.some((b) => b.st === "ign") && (
-							<div className="pb-2">
+							<div className="flex justify-end">
 								<Button
 									variant="outline"
 									size="sm"
 									onClick={() =>
 										confirm(
-											`Delete all ${done.filter((b) => b.st === "ign").length} ignored bank lines? Importing your statement again would bring them back.`,
+											`Delete all ${
+												done.filter((b) => b.st === "ign").length
+											} ignored bank lines? Importing your statement again would bring them back.`,
 										) && A.clearBankLines("ign")
 									}
 								>
@@ -201,68 +203,39 @@ export const BankView = () => {
 								</Button>
 							</div>
 						)}
-						<Table>
-							<TableHeader>
-								<TableRow>
-									<TableHead>Date</TableHead>
-									<TableHead>Description</TableHead>
-									<TableHead className="text-right">Amount</TableHead>
-									<TableHead>Result</TableHead>
-									<TableHead />
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								{done.map((b) => {
-									const t = S.tx.find((x) => x.id === b.txId);
-									return (
-										<TableRow key={b.id}>
-											<TableCell>{b.date}</TableCell>
-											<TableCell>{b.desc}</TableCell>
-											<TableCell className="text-right">{fmt(b.amt)}</TableCell>
-											<TableCell>
-												{b.st === "rec"
-													? "Reconciled" + (t ? (b.made ? " · created " : " · matched to ") + t.ref : "")
-													: "Ignored"}
-											</TableCell>
-											<TableCell className="text-right">
-												<Button
-													variant="outline"
-													size="sm"
-													onClick={() => {
-														const n = t?.receipts?.length ?? 0;
-														if (
-															b.made &&
-															t &&
-															!confirm(
-																`Undo will delete ${t.ref} (${t.party}), which was created from this bank line${n ? `, along with its ${n} receipt file${n > 1 ? "s" : ""}` : ""}, and put the line back in To reconcile. Continue?`,
-															)
-														)
-															return;
-														A.undo(b.id);
-													}}
-												>
-													Undo
-												</Button>{" "}
-												{b.st === "ign" && (
-													<Button
-														variant="ghost"
-														size="sm"
-														aria-label="Delete line"
-														onClick={() =>
-															confirm(
-																"Delete this ignored bank line? Importing your statement again would bring it back.",
-															) && A.deleteBankLine(b.id)
-														}
-													>
-														✕
-													</Button>
-												)}
-											</TableCell>
-										</TableRow>
-									);
-								})}
-							</TableBody>
-						</Table>
+
+						{done.map((b) => {
+							const t = S.tx.find((x) => x.id === b.txId);
+
+							return (
+								<BankCard
+									key={b.id}
+									b={b}
+									transaction={t}
+									onUndoAction={() => {
+										const n = t?.receipts?.length ?? 0;
+
+										if (
+											b.made &&
+											t &&
+											!confirm(
+												`Undo will delete ${t.ref} (${t.party}), which was created from this bank line${
+													n ? `, along with its ${n} receipt file${n > 1 ? "s" : ""}` : ""
+												}, and put the line back in To reconcile. Continue?`,
+											)
+										) {
+											return;
+										}
+
+										A.undo(b.id);
+									}}
+									onDeleteAction={() =>
+										confirm("Delete this ignored bank line? Importing your statement again would bring it back.") &&
+										A.deleteBankLine(b.id)
+									}
+								/>
+							);
+						})}
 					</CardContent>
 				</Card>
 			)}
