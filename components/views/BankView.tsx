@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { BankCard } from "@/components/bank/BankCard";
+import { ImportDropzone } from "@/components/bank/ImportDropzone";
 import { Field, FormGrid, Grid, Page, Row } from "@/components/form-bits";
 import { SetAside } from "@/components/SetAside";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,6 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { EmptyCard } from "@/components/util/EmptyCard";
 import { StatCard } from "@/components/util/StatCard";
 
-import { parseBank } from "@/lib/bank";
 import { fmt, gst, useLedger } from "@/lib/ledger";
 import { statusStyles } from "@/lib/styles";
 import { calcAside } from "@/lib/tax";
@@ -101,49 +101,16 @@ const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
 };
 
 export const BankView = () => {
-	const { S, A } = useLedger(),
-		ref = useRef<HTMLInputElement>(null),
-		[msg, setMsg] = useState(""),
-		[notice, setNotice] = useState<Aside | null>(null);
+	const { S, A } = useLedger();
+	const [notice, setNotice] = useState<Aside | null>(null);
+
 	const so = (a: BankLine, b: BankLine) => b.date.localeCompare(a.date);
-	const open = S.bank.filter((b) => b.st === "open").sort(so),
-		done = S.bank.filter((b) => b.st !== "open").sort(so);
-	const imp = () => {
-		const file = ref.current?.files?.[0];
-		if (!file) {
-			setMsg("Choose a CSV file first.");
-			return;
-		}
-		const r = new FileReader();
-		r.onload = () => {
-			const out = parseBank(String(r.result), S.bank);
-			if (out.error) {
-				setMsg(out.error);
-				return;
-			}
-			A.addBank(out.lines);
-			setMsg(out.lines.length + " lines imported" + (out.dup ? ", " + out.dup + " duplicates skipped" : "") + ".");
-		};
-		r.readAsText(file);
-	};
+	const open = S.bank.filter((b) => b.st === "open").sort(so);
+  const done = S.bank.filter((b) => b.st !== "open").sort(so);
+
 	return (
 		<Page title="Bank reconciliation">
-			<Card>
-				<CardHeader>
-					<CardTitle>Import a bank statement</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-3">
-					<div className="flex flex-wrap items-center gap-2">
-						<Input type="file" ref={ref} accept=".csv,text/csv" className="max-w-xs" />
-						<Button onClick={imp}>Import CSV</Button>
-					</div>
-					<p className="text-sm text-muted-foreground">
-						Download a CSV from your online banking. Supported: a header row (Date, Description, Amount, or Debit/Credit
-						columns) or the headerless Date, Amount, Description layout. Dates are read as day/month/year.
-					</p>
-					{msg && <p className="text-sm font-semibold">{msg}</p>}
-				</CardContent>
-			</Card>
+			<ImportDropzone />
 			{notice && <SetAside n={notice} onClose={() => setNotice(null)} />}
 			<Grid>
 				<StatCard label="To reconcile" value={open.length} cls={open.length ? statusStyles.warn : statusStyles.pos} />
