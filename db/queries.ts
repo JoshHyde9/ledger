@@ -236,7 +236,7 @@ export async function createFromLine(bid: number, party: string, g: boolean, asi
 				.limit(1);
 
 			// If matches, set same category
-			if (prev.c) {
+			if (prev?.c) {
 				await t.update(transactions).set({ categoryId: prev.c }).where(eq(transactions.id, n.id));
 			}
 		}
