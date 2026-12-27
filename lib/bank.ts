@@ -34,26 +34,68 @@ export const nm = (raw: unknown): number => {
   return Number.isNaN(v) ? 0 : (neg ? -v : v);
 };
 
-export function parseBank(txt: string, existing: BankLine[]): { error?: string; lines: BankLine[]; dup: number } {
-  const R = csvRows(txt);
-  if (!R.length) return { error: 'That file looks empty.', lines: [], dup: 0 };
-  const hasH = !pd(R[0][0]), h = R[0].map(x => x.toLowerCase()), body = hasH ? R.slice(1) : R;
-  let ci = { d: 0, a: 1, s: 2, db: -1, cr: -1 }; // headerless: Date, Amount, Description
-  if (hasH) {
-    const f = (...k: string[]) => h.findIndex(x => k.some(y => x.includes(y)));
-    ci = { d: f('date'), s: f('descr', 'narr', 'detail', 'memo', 'payee', 'particular', 'reference'), a: f('amount'), db: f('debit', 'withdraw', 'paid out'), cr: f('credit', 'deposit', 'paid in') };
+export const parseBank = (txt: string, existingLines: BankLine[]): { error?: string; lines: BankLine[]; dup: number } => {
+  const rows = csvRows(txt);
+
+  if (!rows.length) return { error: 'That file looks empty.', lines: [], dup: 0 };
+
+  const hasHeader = !pd(rows[0][0]);
+  const headers = rows[0].map(cell => cell.toLowerCase());
+  const dataRows = hasHeader ? rows.slice(1) : rows;
+
+  // Headerless layout: Date, Amount, Description. -1 means the file has no such column
+  let columns = { date: 0, amount: 1, description: 2, debit: -1, credit: -1 };
+
+  if (hasHeader) {
+    const findColumn = (...keywords: string[]) => headers.findIndex(header => keywords.some(keyword => header.includes(keyword)));
+
+    columns = {
+      date: findColumn("date"),
+      description: findColumn("descr", "narr", "detail", "memo", "payee", "particular", "reference"),
+      amount: findColumn("amount"),
+      debit: findColumn("debit", "withdraw", "paid out"),
+      credit: findColumn("credit", "deposit", "paid in"),
+    };
   }
-  if (ci.d < 0 || ci.s < 0 || (ci.a < 0 && ci.db < 0 && ci.cr < 0))
-    return { error: 'Couldn’t find date, description and amount columns. Check the file has a header row like Date, Description, Amount.', lines: [], dup: 0 };
-  const lines: BankLine[] = []; let dup = 0; const base = Date.now();
-  body.forEach(r => {
-    const date = pd(r[ci.d]); if (!date) return;
-    const amt = (ci.db >= 0 || ci.cr >= 0)
-      ? (ci.cr >= 0 ? Math.abs(nm(r[ci.cr])) : 0) - (ci.db >= 0 ? Math.abs(nm(r[ci.db])) : 0)
-      : nm(r[ci.a]);
-    const desc = (r[ci.s] || '').trim(); if (!amt) return;
-    if ([...existing, ...lines].some(b => b.date === date && b.amt === amt && b.desc === desc)) { dup++; return; }
-    lines.push({ id: base + lines.length, date, desc, amt, st: 'open' });
-  });
-  return { lines, dup };
+
+  const hasDebitOrCredit = columns.debit >= 0 || columns.credit >= 0;
+  if (columns.date < 0 || columns.description < 0 || (columns.amount < 0 && !hasDebitOrCredit))
+    return { error: "Couldn’t find date, description and amount columns. Check the file has a header row like Date, Description, Amount.", lines: [], dup: 0 };
+
+  const lineKey = (date: string, amount: number, description: string) => JSON.stringify([date, amount, description]);
+  const unmatchedCounts = new Map<string, number>();
+
+  for (const line of existingLines) {
+    const key = lineKey(line.date, line.amt, line.desc);
+    unmatchedCounts.set(key, (unmatchedCounts.get(key) ?? 0) + 1);
+  }
+
+  const newLines: BankLine[] = [];
+  let duplicateCount = 0;
+  const baseId = Date.now();
+
+  for (const row of dataRows) {
+    const date = pd(row[columns.date]);
+    if (!date) continue;
+
+    const credit = columns.credit >= 0 ? Math.abs(nm(row[columns.credit])) : 0;
+    const debit = columns.debit >= 0 ? Math.abs(nm(row[columns.debit])) : 0;
+    const amount = hasDebitOrCredit ? credit - debit : nm(row[columns.amount]);
+    if (!amount) continue;
+
+    const description = (row[columns.description] || "").trim();
+
+    // Each line already in Ledger accounts for one matching row, so identical transactions within a file are all kept
+    const key = lineKey(date, amount, description);
+    const unmatched = unmatchedCounts.get(key) ?? 0;
+    if (unmatched > 0) {
+      unmatchedCounts.set(key, unmatched - 1);
+      duplicateCount++;
+      continue;
+    }
+
+    newLines.push({ id: baseId + newLines.length, date, desc: description, amt: amount, st: "open" });
+  }
+
+  return { lines: newLines, dup: duplicateCount };
 }
