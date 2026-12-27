@@ -33,11 +33,11 @@ export const getDashboardData = (transactions: Tx[], bankLines: BankLine[], gstR
 			label: date.toLocaleString("en-AU", { month: "short" }),
 			income: sum(
 				invoices.filter((t) => t.date.startsWith(month)),
-				net,
+				amount
 			),
 			expenses: sum(
 				bills.filter((t) => t.date.startsWith(month)),
-				net,
+				amount,
 			),
 		};
 	});
