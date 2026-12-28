@@ -4,11 +4,12 @@ import { useMemo, useState } from "react";
 
 import { BankCard } from "@/components/bank/BankCard";
 import { ImportDropzone } from "@/components/bank/ImportDropzone";
-import { Field, FormGrid, Grid, Row } from "@/components/form-bits";
+import { FormGrid, Grid, Row } from "@/components/form-bits";
 import { SetAside } from "@/components/SetAside";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -40,7 +41,8 @@ const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
 			<CardContent className="space-y-3">
 				<Row bold a={b.date + " · " + b.desc} b={fmt(b.amt)} cls={isIncome ? statusStyles.pos : statusStyles.neg} />
 				<FormGrid>
-					<Field l={"Match to " + (isIncome ? "an invoice" : "a bill")}>
+					<Field className="gap-1.5">
+						<Label>Match to {isIncome ? "an invoice" : "a bill"}</Label>
 						<NativeSelect value={val} onChange={(e) => setM(e.target.value)}>
 							{!defaultId && <option value="">Choose…</option>}
 							{matches.map((x) => (
@@ -65,7 +67,8 @@ const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
 					</Button>
 				</FormGrid>
 				<FormGrid>
-					<Field l={"…or create " + (isIncome ? "a sale" : "an expense")}>
+					<Field className="gap-1.5">
+						<Label>...or create {isIncome ? "a sale" : "an expense"}</Label>
 						<Input value={name} onChange={(e) => setName(e.target.value)} />
 					</Field>
 					<div className="grid gap-2">
@@ -107,7 +110,7 @@ export const BankView = () => {
 
 	const so = (a: BankLine, b: BankLine) => b.date.localeCompare(a.date);
 	const open = S.bank.filter((b) => b.st === "open").sort(so);
-  const done = S.bank.filter((b) => b.st !== "open").sort(so);
+	const done = S.bank.filter((b) => b.st !== "open").sort(so);
 
 	return (
 		<Page title="Bank reconciliation">
