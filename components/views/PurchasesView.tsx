@@ -6,11 +6,11 @@ import { type ChangeEvent, useState } from "react";
 import { CategorySelect } from "@/components/categories/CategorySelect";
 import { FormDatePicker } from "@/components/form/FormDatePicker";
 import { ReceiptDropzone } from "@/components/form/ReceiptDropzone";
-import { Field } from "@/components/form-bits";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Page } from "@/components/util/Page";
@@ -212,27 +212,32 @@ export function PurchasesView() {
 					</div>
 				</CardHeader>
 				<CardContent className="grid grid-cols-1 gap-6 p-6 pt-0 md:grid-cols-2">
-					<Field l="Supplier">
+          <Field className="gap-1.5">
+            <Label>Supplier</Label>
 						<Input value={form.party} onChange={set("party")} placeholder="e.g. Acme Supplies" />
 					</Field>
-					<Field l="Description">
+          <Field className="gap-1.5">
+            <Label>Description</Label>
 						<Input value={form.desc} onChange={set("desc")} placeholder="e.g. Office Supplies" />
 					</Field>
-					<Field l="Category" className="space-y-2 md:pr-2 md:w-1/2 md:col-span-2">
+          <Field className="gap-1.5 md:pr-2 md:w-1/2 md:col-span-2">
+            <Label>Category</Label>
 						<CategorySelect
 							value={form.category}
 							onChangeAction={(value) => setForm({ ...form, category: value })}
 							suggestion={suggestion}
 						/>
 					</Field>
-					<Field l="Issue date">
+          <Field className="gap-1.5">
+            <Label>Issue date</Label>
 						<FormDatePicker
 							value={form.date}
 							onChange={(date) => setForm({ ...form, date })}
 							placeholder="Select issue date"
 						/>
 					</Field>
-					<Field l="Due date">
+          <Field className="gap-1.5">
+            <Label>Due date</Label>
 						<FormDatePicker
 							value={form.due}
 							onChange={(due) => setForm({ ...form, due })}
@@ -241,8 +246,8 @@ export function PurchasesView() {
 					</Field>
 
 					<div className="space-y-3">
-						<Field className="space-y-2" l="Total (AUD)">
-							<div>
+            <Field className="gap-1.5">
+              <Label>Total (AUD)</Label>
 								<div className="flex">
 									<div className="flex items-center rounded-l-md border border-r-0 bg-muted px-4 text-sm">$</div>
 
@@ -256,7 +261,6 @@ export function PurchasesView() {
 										onChange={set("amt")}
 									/>
 								</div>
-							</div>
 						</Field>
 
 						<div className="flex items-center space-x-2">
@@ -293,7 +297,8 @@ export function PurchasesView() {
 						)}
 					</div>
 
-					<Field className="flex flex-col space-y-2 items-center" l="Receipt or tax invoice (optional)">
+          <Field className="gap-1.5 flex flex-col space-y-2 items-center">
+            <Label>Receipt or tax invoice (optional)</Label>
 						<ReceiptDropzone file={file} onChangeAction={setFile} />
 					</Field>
 				</CardContent>
@@ -322,99 +327,6 @@ export function PurchasesView() {
 					</Button>
 				))}
 			</fieldset>
-
-			{/*<Card>
-				<CardContent>
-					{rows.length ? (
-						<Table>
-							<TableHeader>
-								<TableRow>
-									<TableHead>Ref</TableHead>
-									<TableHead>Supplier</TableHead>
-									<TableHead>Description</TableHead>
-									<TableHead>Category</TableHead>
-									<TableHead>Date</TableHead>
-									<TableHead className="text-right">GST</TableHead>
-									<TableHead className="text-right">Total</TableHead>
-									<TableHead>Payment</TableHead>
-									<TableHead>Receipt / tax invoice</TableHead>
-									<TableHead>Bank statement</TableHead>
-									<TableHead>Evidence</TableHead>
-									<TableHead />
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								{rows.map((t) => {
-									const s = status(t),
-										b = stmt(t);
-									return (
-										<TableRow key={t.id} className="align-top">
-											<TableCell>{t.ref}</TableCell>
-											<TableCell>{t.party}</TableCell>
-											<TableCell>{t.desc}</TableCell>
-											<TableCell>
-												<CategorySelect
-													compact
-													value={t.categoryId ? String(t.categoryId) : ""}
-													onChangeAction={(value) => A.setCategory(t.id, value ? Number(value) : null)}
-												/>
-											</TableCell>
-											<TableCell>{t.date}</TableCell>
-											<TableCell className="text-right">{t.gst ? fmt(gst(t)) : "—"}</TableCell>
-											<TableCell className="text-right">{fmt(t.amt)}</TableCell>
-											<TableCell>
-												<Badge variant={s === "Paid" ? "success" : s === "Overdue" ? "destructive" : "warning"}>
-													{s}
-												</Badge>
-											</TableCell>
-											<TableCell>
-												<ReceiptCell t={t} />
-											</TableCell>
-											<TableCell>
-												{b ? (
-													<Link href={`/purchases/${t.id}`} className="text-sm text-primary hover:underline">
-														{b.date} · {fmt(Math.abs(b.amt))} · View
-													</Link>
-												) : (
-													<span className="text-muted-foreground">Not matched</span>
-												)}
-											</TableCell>
-											<TableCell>{evidence(t)}</TableCell>
-											<TableCell className="text-right">
-												{!t.paid && (
-													<Button variant="outline" size="sm" onClick={() => A.pay(t.id)}>
-														Mark paid
-													</Button>
-												)}{" "}
-												<Button
-													variant="ghost"
-													size="sm"
-													aria-label="Delete"
-													onClick={() =>
-														confirm(
-															hasReceipt(t)
-																? `Delete this purchase and its ${t.receipts?.length} receipt file(s)? You need to keep business records for at least 5 years.`
-																: "Delete this entry?",
-														) && A.del(t.id)
-													}
-												>
-													✕
-												</Button>
-											</TableCell>
-										</TableRow>
-									);
-								})}
-							</TableBody>
-						</Table>
-					) : (
-						<p className="p-4 text-center text-muted-foreground">
-							{bills.length
-								? "No purchases match this filter."
-								: "No purchases yet. Add one above, then attach its receipt."}
-						</p>
-					)}
-				</CardContent>
-			</Card>*/}
 
 			<div className="space-y-3">
 				{rows.length ? (

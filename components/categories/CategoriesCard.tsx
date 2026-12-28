@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
-import { Field } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 
 import { ATO_GROUPS } from "@/lib/categories";
@@ -108,7 +109,8 @@ export function CategoriesCard() {
 					Archiving hides a category from the lists but keeps it on past purchases.
 				</p>
 				<div className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
-					<Field l="New category">
+          <Field className="gap-1.5">
+            <Label>New category</Label>
 						<Input
 							value={name}
 							maxLength={60}
@@ -116,7 +118,8 @@ export function CategoriesCard() {
 							onKeyDown={(e) => e.key === "Enter" && add()}
 						/>
 					</Field>
-					<Field l="Tax return item">
+          <Field className="gap-1.5">
+            <Label>Tax return item</Label>
 						<NativeSelect value={ato} onChange={(e) => setAto(e.target.value)}>
 							{ATO_GROUPS.map((g) => (
 								<option key={g} value={g}>

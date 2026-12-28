@@ -2,10 +2,11 @@
 import { type ChangeEvent, useEffect, useState } from "react";
 
 import { CategoriesCard } from "@/components/categories/CategoriesCard";
-import { Field, FormGrid } from "@/components/form-bits";
+import { FormGrid } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,10 +46,12 @@ export function SettingsView() {
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<FormGrid>
-						<Field l="Business name">
+            <Field className="gap-1.5">
+              <Label>Business name</Label>
 							<Input value={s.name} onChange={set("name")} />
 						</Field>
-						<Field l="ABN">
+            <Field className="gap-1.5">
+              <Label>ABN</Label>
 							<Input
 								value={s.abn}
 								onChange={set("abn")}
@@ -58,14 +61,17 @@ export function SettingsView() {
 							/>
 							{abnBad && <span className="text-xs text-destructive">That doesn’t look like a valid ABN.</span>}
 						</Field>
-						<Field l="Email">
+            <Field className="gap-1.5">
+              <Label>Email</Label>
 							<Input type="email" value={s.email} onChange={set("email")} />
 						</Field>
-						<Field l="Phone">
+            <Field className="gap-1.5">
+              <Label>Phone</Label>
 							<Input value={s.phone} onChange={set("phone")} />
 						</Field>
 					</FormGrid>
-					<Field l="Address">
+          <Field className="gap-1.5">
+            <Label>Address</Label>
 						<Textarea rows={2} value={s.address} onChange={set("address")} />
 					</Field>
 					<Label className="font-normal">
@@ -82,10 +88,12 @@ export function SettingsView() {
 					<CardTitle>Invoice footer</CardTitle>
 				</CardHeader>
 				<CardContent className="space-y-4">
-					<Field l="Payment details (account name, BSB, account number)">
+          <Field className="gap-1.5">
+            <Label>Payment details (account name, BSB, account number)</Label>
 						<Textarea rows={3} value={s.bank} onChange={set("bank")} />
 					</Field>
-					<Field l="Notes / payment terms">
+          <Field className="Payment details (account name, BSB, account number)">
+            <Label>Notes / payment terms</Label>
 						<Textarea rows={2} value={s.notes} onChange={set("notes")} />
 					</Field>
 					<p className="text-sm text-muted-foreground">Saved automatically.</p>
@@ -102,10 +110,12 @@ export function SettingsView() {
 						payment excluding GST. If you’re registered, GST is shown separately.
 					</p>
 					<FormGrid>
-						<Field l="Income tax set-aside (% of income)">
+            <Field className="gap-1.5">
+              <Label>Income tax set-aside (% of income)</Label>
 							<Pct value={s.taxRate} onChange={(v) => setSettings({ ...s, taxRate: v })} />
 						</Field>
-						<Field l="Your own super set-aside (% of income)">
+            <Field className="gap-1.5">
+              <Label>Your own super set-aside (% of income)</Label>
 							<Pct value={s.superRate} onChange={(v) => setSettings({ ...s, superRate: v })} />
 						</Field>
 					</FormGrid>

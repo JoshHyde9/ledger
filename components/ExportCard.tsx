@@ -2,9 +2,10 @@
 import { useState } from "react";
 
 import { FormDatePicker } from "@/components/form/FormDatePicker";
-import { Field } from "@/components/form-bits";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { Label } from "@/components/ui/label";
 
 import { periods } from "@/lib/ledger";
 
@@ -39,7 +40,8 @@ export function ExportCard() {
 					evidence page per purchase that puts the purchase, its bank statement line and its receipt together. Good for
 					your accountant, and for keeping a copy away from this computer.
 				</p>
-				<Field l="Period">
+        <Field className="gap-1.5">
+          <Label>Period</Label>
 					<select
 						className="h-9 w-full max-w-md rounded-md border border-input bg-transparent px-3 text-sm [&>option]:bg-background [&>option]:text-foreground"
 						value={mode}
@@ -55,10 +57,12 @@ export function ExportCard() {
 				</Field>
 				{mode === "custom" && (
 					<div className="flex flex-wrap gap-3">
-						<Field l="From">
+            <Field className="gap-1.5">
+              <Label>From</Label>
 							<FormDatePicker value={from} onChange={(e) => setFrom(e)} />
 						</Field>
-						<Field l="To">
+            <Field className="gap-1.5">
+              <Label>To</Label>
 							<FormDatePicker value={to} onChange={(e) => setTo(e)} />
 						</Field>
 					</div>

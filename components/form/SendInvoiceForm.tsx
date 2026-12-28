@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { Field } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -44,13 +44,16 @@ export function SendInvoiceForm({ tx, onCloseAction }: { tx: Tx; onCloseAction: 
 						another copy.
 					</p>
 				)}
-				<Field l="To">
+        <Field className="gap-1.5">
+          <Label>To</Label>
 					<Input type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="customer@example.com" />
 				</Field>
-				<Field l="Subject">
+        <Field className="gap-1.5">
+          <Label>Subject</Label>
 					<Input value={subject} onChange={(e) => setSubject(e.target.value)} />
 				</Field>
-				<Field l="Message">
+        <Field className="gap-1.5">
+          <Label>Message</Label>
 					<Textarea rows={9} value={message} onChange={(e) => setMessage(e.target.value)} />
 				</Field>
 				<div className="space-y-1">

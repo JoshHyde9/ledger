@@ -1,13 +1,6 @@
 import type { ReactNode } from "react";
-import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-export const Field = ({ l, children, className }: { l: ReactNode; children: ReactNode; className?: string }) => (
-	<div className={className ?? "grid gap-1.5"}>
-		<Label>{l}</Label>
-		{children}
-	</div>
-);
 export const FormGrid = ({ children }: { children: ReactNode }) => (
 	<div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] items-end gap-3">{children}</div>
 );

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { type ReactNode, useState } from "react";
 
 import { FormDatePicker } from "@/components/form/FormDatePicker";
-import { Field } from "@/components/form-bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -202,7 +202,8 @@ export function InvoiceForm({ editing, onDoneAction }: { editing?: Tx; onDoneAct
 						</div>
 
 						<div className="space-y-2">
-							<Field l="Customer name">
+              <Field className="gap-1.5">
+                <Label>Customer name</Label>
 								<Input
 									list="customers"
 									placeholder="Customer name"
@@ -214,7 +215,8 @@ export function InvoiceForm({ editing, onDoneAction }: { editing?: Tx; onDoneAct
 
 						<div className="grid gap-4 sm:grid-cols-2">
 							<div className="space-y-2">
-								<Field l="Business name">
+                <Field className="gap-1.5">
+                  <Label>Business name</Label>
 									<Input
 										list="businesses"
 										placeholder="Customer's business name (optional)"
@@ -225,7 +227,8 @@ export function InvoiceForm({ editing, onDoneAction }: { editing?: Tx; onDoneAct
 							</div>
 
 							<div className="space-y-2">
-								<Field l="Customer ABN">
+                <Field className="gap-1.5">
+                  <Label>Customer ABN</Label>
 									<Input
 										value={f.abn}
 										placeholder="00 000 000 000 (optional)"
@@ -236,7 +239,8 @@ export function InvoiceForm({ editing, onDoneAction }: { editing?: Tx; onDoneAct
 						</div>
 
 						<div className="space-y-2">
-							<Field l="Customer email">
+              <Field className="gap-1.5">
+                <Label>Customer email</Label>
 								<Input
 									type="email"
 									value={f.email}
@@ -247,7 +251,8 @@ export function InvoiceForm({ editing, onDoneAction }: { editing?: Tx; onDoneAct
 						</div>
 
 						<div className="space-y-2">
-							<Field l="Customer address">
+              <Field className="gap-1.5">
+                <Label>Customer address</Label>
 								<Input
 									value={f.address}
 									placeholder="Street address, suburb, state and postcode"
@@ -258,7 +263,8 @@ export function InvoiceForm({ editing, onDoneAction }: { editing?: Tx; onDoneAct
 
 						<div className="grid gap-4 sm:grid-cols-2">
 							<div className="space-y-2">
-								<Field l="Issue Date">
+                <Field className="gap-1.5">
+                  <Label>Issue date</Label>
 									<FormDatePicker
 										value={f.date}
 										onChange={(date) => setF((s) => ({ ...s, date }))}
@@ -267,7 +273,8 @@ export function InvoiceForm({ editing, onDoneAction }: { editing?: Tx; onDoneAct
 								</Field>
 							</div>
 							<div className="space-y-2">
-								<Field l="Due Date">
+                <Field className="gap-1.5">
+                  <Label>Due date</Label>
 									<FormDatePicker
 										value={f.due}
 										onChange={(date) => setF((s) => ({ ...s, due: date }))}
