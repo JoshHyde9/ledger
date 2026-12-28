@@ -1,0 +1,92 @@
+import { useState } from "react";
+
+import { lineGst, lineNet, sum, useLedger } from "@/lib/ledger";
+import type { Tx } from "@/lib/types";
+
+import { autofillCustomer, businessNames, type CustomerLookupField, customerNames } from "./customers";
+import {
+	buildInvoice,
+	completeLines,
+	draftFromInvoice,
+	emptyDraft,
+	emptyLineItem,
+	type InvoiceDraft,
+	type InvoiceKind,
+	type LineItemDraft,
+	toLine,
+	validateInvoice,
+} from "./invoice-form";
+
+export const useInvoiceForm = (editing?: Tx, onDone?: () => void) => {
+	const { S: ledger, A: actions, settings } = useLedger();
+	const canChargeGst = settings.gstRegistered;
+
+	const [kind, setKind] = useState<InvoiceKind>(() => {
+		if (editing) return editing.gst ? "tax" : "std";
+		return canChargeGst ? "tax" : "std";
+	});
+	const [draft, setDraft] = useState<InvoiceDraft>(() => (editing ? draftFromInvoice(editing) : emptyDraft()));
+	const [error, setError] = useState("");
+
+	const isTaxInvoice = kind === "tax" && canChargeGst;
+	const lines = draft.lineItems.map((item) => toLine(item, isTaxInvoice));
+
+	const selectKind = (nextKind: InvoiceKind) => {
+		setKind(nextKind);
+		setError("");
+	};
+
+	const updateDraft = (changes: Partial<InvoiceDraft>) => setDraft((current) => ({ ...current, ...changes }));
+
+	const selectCustomer = (field: CustomerLookupField, value: string) =>
+		setDraft((current) => autofillCustomer(current, field, value, ledger.tx));
+
+	const updateLineItem = (index: number, changes: Partial<LineItemDraft>) =>
+		setDraft((current) => ({
+			...current,
+			lineItems: current.lineItems.map((item, i) => (i === index ? { ...item, ...changes } : item)),
+		}));
+
+	const addLineItem = () => setDraft((current) => ({ ...current, lineItems: [...current.lineItems, emptyLineItem()] }));
+
+	const removeLineItem = (index: number) =>
+		setDraft((current) => ({ ...current, lineItems: current.lineItems.filter((_, i) => i !== index) }));
+
+	const save = () => {
+		const linesToSave = completeLines(lines);
+		const problem = validateInvoice(draft, linesToSave, isTaxInvoice);
+		if (problem) {
+			setError(problem);
+			return;
+		}
+		const invoice = buildInvoice(draft, linesToSave);
+		if (editing) {
+			actions.updateTx(editing.id, invoice);
+			onDone?.();
+			return;
+		}
+		actions.addTx(invoice);
+		setDraft(emptyDraft());
+		setError("");
+	};
+
+	return {
+		settings,
+		canChargeGst,
+		kind,
+		isTaxInvoice,
+		selectKind,
+		draft,
+		updateDraft,
+		selectCustomer,
+		customerNames: customerNames(ledger.tx),
+		businessNames: businessNames(ledger.tx),
+		addLineItem,
+		updateLineItem,
+		removeLineItem,
+		subtotal: sum(lines, lineNet),
+		gstTotal: sum(lines, lineGst),
+		error,
+		save,
+	};
+};
