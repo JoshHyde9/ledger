@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { useMemo } from "react";
 
-import { Grid, Page, Row } from "@/components/form-bits";
-import { Button } from "@/components/ui/button";
+import { Grid, Row } from "@/components/form-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyCard } from "@/components/util/EmptyCard";
+import { Page } from "@/components/util/Page";
 import { StatCard } from "@/components/util/StatCard";
 
 import { getDashboardData } from "@/lib/dashboard-calcs";
@@ -12,7 +12,7 @@ import { fmt, useLedger } from "@/lib/ledger";
 import { statusStyles } from "@/lib/styles";
 
 export const DashboardView = () => {
-	const { S, A, settings } = useLedger();
+	const { S, settings } = useLedger();
 
 	const {
 		outstandingInvoiceTotal,

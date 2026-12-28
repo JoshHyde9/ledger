@@ -6,13 +6,14 @@ import { type ChangeEvent, useState } from "react";
 import { CategorySelect } from "@/components/categories/CategorySelect";
 import { FormDatePicker } from "@/components/form/FormDatePicker";
 import { ReceiptDropzone } from "@/components/form/ReceiptDropzone";
-import { Field, Page } from "@/components/form-bits";
+import { Field } from "@/components/form-bits";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Page } from "@/components/util/Page";
 
 import { suggestCategory } from "@/lib/categories";
 import { addDays, status, today, useLedger } from "@/lib/ledger";

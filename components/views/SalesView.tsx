@@ -3,10 +3,10 @@ import { useState } from "react";
 
 import { InvoiceForm } from "@/components/form/InvoiceForm";
 import { SendInvoiceForm } from "@/components/form/SendInvoiceForm";
-import { Page } from "@/components/form-bits";
 import { SalesCard } from "@/components/sales/SalesCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Page } from "@/components/util/Page";
 
 import { status, useLedger } from "@/lib/ledger";
 import type { Tx } from "@/lib/types";

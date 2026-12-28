@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { Page } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Page } from "@/components/util/Page";
+
 import { fmt, sum, useLedger } from "@/lib/ledger";
 import { asideTotal } from "@/lib/tax";
 import type { Aside, BankLine } from "@/lib/types";

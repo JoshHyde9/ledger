@@ -4,10 +4,11 @@ import { useMemo, useState } from "react";
 
 import { CategoryReport } from "@/components/categories/CategoryReport";
 import { ExportCard } from "@/components/ExportCard";
-import { Page, Row } from "@/components/form-bits";
+import { Row } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
+import { Page } from "@/components/util/Page";
 
 import { fmt, type PeriodKey, periods, useLedger } from "@/lib/ledger";
 import { exportTransactionsCsv, getReportData } from "@/lib/reports";
