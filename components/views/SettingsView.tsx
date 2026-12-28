@@ -2,7 +2,6 @@
 import { type ChangeEvent, useEffect, useState } from "react";
 
 import { CategoriesCard } from "@/components/categories/CategoriesCard";
-import { FormGrid } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,6 +9,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { FormGrid } from "@/components/util/FormGrid";
 import { Page } from "@/components/util/Page";
 
 import { fmt, useLedger, validAbn } from "@/lib/ledger";
@@ -120,7 +120,8 @@ export function SettingsView() {
 						</Field>
 					</FormGrid>
 					<div className="space-y-2 rounded-md border p-3">
-						<Field l="Not sure? Enter your expected annual profit (ex GST)">
+            <Field className="gap-1.5">
+              <Label>Not sure? Enter your expected annual profit (ex GST)</Label>
 							<Input
 								inputMode="decimal"
 								value={profit}
@@ -173,10 +174,12 @@ export function SettingsView() {
 
 // Percentage input that lets you type freely (including a trailing decimal point)
 function Pct({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-	const [txt, setTxt] = useState(String(value));
+  const [txt, setTxt] = useState(String(value));
+
 	useEffect(() => {
 		if ((parseFloat(txt) || 0) !== value) setTxt(String(value));
-	}, [value]);
+  }, [value, txt]);
+
 	return (
 		<Input
 			inputMode="decimal"

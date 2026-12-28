@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { useMemo } from "react";
 
-import { Grid, Row } from "@/components/form-bits";
+import { SummaryRow } from "@/components/util/SummaryRow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyCard } from "@/components/util/EmptyCard";
 import { Page } from "@/components/util/Page";
 import { StatCard } from "@/components/util/StatCard";
+import { StatGrid } from "@/components/util/StatGrid";
 
 import { getDashboardData } from "@/lib/dashboard-calcs";
 import { fmt, useLedger } from "@/lib/ledger";
@@ -37,7 +38,7 @@ export const DashboardView = () => {
 					</CardContent>
 				</Card>
 			)}
-			<Grid>
+			<StatGrid>
 				<StatCard
 					label="Owed to you"
 					value={fmt(outstandingInvoiceTotal)}
@@ -67,7 +68,7 @@ export const DashboardView = () => {
 				<StatCard label="Bills to pay" value={fmt(outstandingBillTotal)} sub={`${outstandingBillCount} outstanding`} />
 				<StatCard label="Income this FY" value={fmt(incomeThisFY)} cls={statusStyles.pos} />
 				<StatCard label="Profit this FY" value={fmt(profitThisFY)} />
-			</Grid>
+			</StatGrid>
 			<Card>
 				<CardHeader>
 					<CardTitle>
@@ -121,11 +122,11 @@ export const DashboardView = () => {
 							const isIncome = t.type === "inv";
 
 							return (
-								<Row
+								<SummaryRow
 									key={t.id}
-									a={`${t.ref} · ${t.party}`}
-									b={`${isIncome ? "+" : "−"}${fmt(t.amt)}`}
-									cls={isIncome ? statusStyles.pos : statusStyles.neg}
+									label={`${t.ref} · ${t.party}`}
+									value={`${isIncome ? "+" : "−"}${fmt(t.amt)}`}
+									valueClassName={isIncome ? statusStyles.pos : statusStyles.neg}
 								/>
 							);
 						})

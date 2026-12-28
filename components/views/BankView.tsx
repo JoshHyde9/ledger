@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 
 import { BankCard } from "@/components/bank/BankCard";
 import { ImportDropzone } from "@/components/bank/ImportDropzone";
-import { FormGrid, Grid, Row } from "@/components/form-bits";
 import { SetAside } from "@/components/SetAside";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,8 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { EmptyCard } from "@/components/util/EmptyCard";
+import { FormGrid } from "@/components/util/FormGrid";
 import { Page } from "@/components/util/Page";
 import { StatCard } from "@/components/util/StatCard";
+import { StatGrid } from "@/components/util/StatGrid";
 
 import { fmt, gst, useLedger } from "@/lib/ledger";
 import { statusStyles } from "@/lib/styles";
@@ -39,7 +40,12 @@ const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
 	return (
 		<Card>
 			<CardContent className="space-y-3">
-				<Row bold a={b.date + " · " + b.desc} b={fmt(b.amt)} cls={isIncome ? statusStyles.pos : statusStyles.neg} />
+        <div className="flex justify-between gap-3 border-b py-1.5 font-semibold">
+					<span>
+						{b.date} · {b.desc}
+					</span>
+					<span className={isIncome ? statusStyles.pos : statusStyles.neg}>{fmt(b.amt)}</span>
+				</div>
 				<FormGrid>
 					<Field className="gap-1.5">
 						<Label>Match to {isIncome ? "an invoice" : "a bill"}</Label>
@@ -116,10 +122,10 @@ export const BankView = () => {
 		<Page title="Bank reconciliation">
 			<ImportDropzone />
 			{notice && <SetAside n={notice} onClose={() => setNotice(null)} />}
-			<Grid>
+			<StatGrid>
 				<StatCard label="To reconcile" value={open.length} cls={open.length ? statusStyles.warn : statusStyles.pos} />
 				<StatCard label="Reconciled" value={S.bank.filter((b) => b.st === "rec").length} />
-			</Grid>
+			</StatGrid>
 			{open.length > 0 && (
 				<div className="flex justify-end">
 					<Button

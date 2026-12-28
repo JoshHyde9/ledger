@@ -4,18 +4,18 @@ import { useMemo, useState } from "react";
 
 import { CategoryReport } from "@/components/categories/CategoryReport";
 import { ExportCard } from "@/components/ExportCard";
-import { Row } from "@/components/form-bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Page } from "@/components/util/Page";
+import { SummaryRow } from "@/components/util/SummaryRow";
 
 import { fmt, type PeriodKey, periods, useLedger } from "@/lib/ledger";
 import { exportTransactionsCsv, getReportData } from "@/lib/reports";
 import { statusStyles } from "@/lib/styles";
 
 const PartyRows = ({ groups }: { groups: [string, number][] }) => {
-	return groups.map(([party, amount]) => <Row key={party} a={party} b={fmt(amount)} />);
+  return groups.map(([party, amount]) => <SummaryRow key={party} label={party} value={fmt(amount)} />);
 };
 
 export const ReportsView = () => {
@@ -57,17 +57,17 @@ export const ReportsView = () => {
 				</CardHeader>
 
 				<CardContent>
-					<Row bold a="Income" />
+					<SummaryRow bold label="Income" />
 					<PartyRows groups={salesByParty} />
 
-					<Row bold a="Total income" b={fmt(income)} cls={statusStyles.pos} />
+					<SummaryRow bold label="Total income" value={fmt(income)} valueClassName={statusStyles.pos} />
 
-					<Row bold a="Expenses" />
+					<SummaryRow bold label="Expenses" />
 					<PartyRows groups={purchasesByParty} />
 
-					<Row bold a="Total expenses" b={fmt(expenses)} cls={statusStyles.neg} />
+					<SummaryRow bold label="Total expenses" value={fmt(expenses)} valueClassName={statusStyles.neg} />
 
-					<Row bold a="Net profit" b={fmt(profit)} />
+					<SummaryRow bold label="Net profit" value={fmt(profit)} />
 				</CardContent>
 			</Card>
 
@@ -82,11 +82,11 @@ export const ReportsView = () => {
 					</CardHeader>
 
 					<CardContent>
-						<Row a="GST collected on sales" b={fmt(gstCollected)} />
+						<SummaryRow label="GST collected on sales" value={fmt(gstCollected)} />
 
-						<Row a="GST paid on purchases" b={fmt(gstPaid)} />
+						<SummaryRow label="GST paid on purchases" value={fmt(gstPaid)} />
 
-						<Row bold a={gstBalance >= 0 ? "Net GST payable" : "Net GST refundable"} b={fmt(Math.abs(gstBalance))} />
+						<SummaryRow bold label={gstBalance >= 0 ? "Net GST payable" : "Net GST refundable"} value={fmt(Math.abs(gstBalance))} />
 					</CardContent>
 				</Card>
 			)}
