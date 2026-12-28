@@ -55,7 +55,7 @@ export function InvoiceForm({ editing, onDoneAction }: { editing?: Tx; onDoneAct
 
 				<div className="flex items-center justify-end gap-3 p-4">
 					<div className="flex gap-2">
-						<Button type="button" variant="outline" onClick={onDoneAction}>
+						<Button type="button" variant="outline" onClick={form.cancel}>
 							Cancel
 						</Button>
 						<Button type="button" onClick={form.save}>

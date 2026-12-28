@@ -55,7 +55,7 @@ export const draftFromInvoice = (invoice: Tx): InvoiceDraft => {
 			hasGst: invoice.gst ? line.gst : true,
 		})),
 	};
-}
+};
 
 export const toLine = (item: LineItemDraft, isTaxInvoice: boolean): Line => ({
 	desc: item.description.trim(),
@@ -68,16 +68,33 @@ export const toLine = (item: LineItemDraft, isTaxInvoice: boolean): Line => ({
 export const lineAmount = ({ quantity, unitPrice }: LineItemDraft) =>
 	Number(quantity) > 0 && Number(unitPrice) >= 0 ? Number(quantity) * Number(unitPrice) : 0;
 
+// A row the user has typed into (a quantity of 1 is the default, so it doesn't count on its own)
+const isStarted = ({ description, quantity, unitPrice }: LineItemDraft) =>
+	Boolean(description.trim() || unitPrice || (quantity && quantity !== "1"));
+
+// Free items are allowed, but the $0 has to be typed in so a forgotten price isn't saved as free
+const isComplete = ({ description, quantity, unitPrice }: LineItemDraft) =>
+	Boolean(description.trim()) && Number(quantity) > 0 && unitPrice !== "" && Number(unitPrice) >= 0;
+
 // Lines that are complete enough to be saved
-export const completeLines = (lines: Line[]) => lines.filter((line) => line.desc && line.qty > 0 && line.price > 0);
+export const completeLines = (items: LineItemDraft[], isTaxInvoice: boolean) =>
+	items.filter(isComplete).map((item) => toLine(item, isTaxInvoice));
 
 export function validateInvoice(draft: InvoiceDraft, lines: Line[], isTaxInvoice: boolean): string | null {
+	const hasUnfinishedRow = draft.lineItems.some((item) => isStarted(item) && !isComplete(item));
+
+	if (hasUnfinishedRow) {
+		return "Finish or remove incomplete lines. Each needs a description, quantity and price (enter 0 for free items).";
+	}
+
 	if (!(draft.customerName.trim() || draft.businessName.trim()) || !lines.length) {
 		return "Add a customer or business name and at least one line with a description, quantity and price.";
 	}
-	if (isTaxInvoice && !lines.some((line) => line.gst)) {
+
+	if (isTaxInvoice && !lines.some((line) => lineGst(line) > 0)) {
 		return "A tax invoice needs GST on at least one line. For a sale with no GST, switch to Invoice.";
 	}
+
 	return null;
 }
 

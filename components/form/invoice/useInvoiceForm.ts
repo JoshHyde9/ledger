@@ -21,9 +21,10 @@ export const useInvoiceForm = (editing?: Tx, onDone?: () => void) => {
 	const { S: ledger, A: actions, settings } = useLedger();
 	const canChargeGst = settings.gstRegistered;
 
+	const defaultKind: InvoiceKind = canChargeGst ? "tax" : "std";
 	const [kind, setKind] = useState<InvoiceKind>(() => {
 		if (editing) return editing.gst ? "tax" : "std";
-		return canChargeGst ? "tax" : "std";
+    return defaultKind;
 	});
 	const [draft, setDraft] = useState<InvoiceDraft>(() => (editing ? draftFromInvoice(editing) : emptyDraft()));
 	const [error, setError] = useState("");
@@ -50,10 +51,26 @@ export const useInvoiceForm = (editing?: Tx, onDone?: () => void) => {
 	const addLineItem = () => setDraft((current) => ({ ...current, lineItems: [...current.lineItems, emptyLineItem()] }));
 
 	const removeLineItem = (index: number) =>
-		setDraft((current) => ({ ...current, lineItems: current.lineItems.filter((_, i) => i !== index) }));
+    setDraft((current) => ({ ...current, lineItems: current.lineItems.filter((_, i) => i !== index) }));
+
+  const reset = () => {
+    setDraft(emptyDraft());
+    setError("");
+  }
+
+  // Editing: leave edit mode. New invoice: clear the form
+  const cancel = () => {
+    if (editing) {
+      onDone?.();
+      return;
+    }
+
+    setKind(defaultKind);
+    reset();
+  }
 
 	const save = () => {
-		const linesToSave = completeLines(lines);
+		const linesToSave = completeLines(draft.lineItems, isTaxInvoice);
 		const problem = validateInvoice(draft, linesToSave, isTaxInvoice);
 		if (problem) {
 			setError(problem);
@@ -66,8 +83,7 @@ export const useInvoiceForm = (editing?: Tx, onDone?: () => void) => {
 			return;
 		}
 		actions.addTx(invoice);
-		setDraft(emptyDraft());
-		setError("");
+    reset();
 	};
 
 	return {
@@ -87,6 +103,7 @@ export const useInvoiceForm = (editing?: Tx, onDone?: () => void) => {
 		subtotal: sum(lines, lineNet),
 		gstTotal: sum(lines, lineGst),
 		error,
-		save,
+    save,
+		cancel,
 	};
 };

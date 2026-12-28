@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { fmt } from "@/lib/money";
 
 import { type LineItemDraft, lineAmount } from "./invoice-form";
 
@@ -68,7 +69,7 @@ export const LineItemsTable = ({
 									/>
 								</td>
 
-								<td className="px-3 py-2 text-right font-medium tabular-nums">{amount}</td>
+								<td className="px-3 py-2 text-right font-medium tabular-nums">{fmt(amount)}</td>
 
 								{items.length > 1 && (
 									<td className="p-2">
