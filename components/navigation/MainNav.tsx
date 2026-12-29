@@ -11,11 +11,11 @@ export const MainNav = ({ gstRegistered }: { gstRegistered: boolean }) => {
 	const pathname = usePathname();
 
 	return (
-		<header className="w-full  bg-[#1c3556] text-white dark:bg-[#0b2038] border-b border-[#36516e]/40">
+		<header className="w-full bg-nav text-white border-b border-[#36516e]/40">
 			<div className="mx-auto flex h-16 max-w-screen-2xl items-center justify-between px-4 sm:px-6 lg:px-8">
 				<Link href="/" className="flex shrink-0 items-center gap-2">
 					<b className="py-3.5 text-lg whitespace-nowrap">
-						Ledger<span className="text-primary">.</span>
+						Ledger<span className="text-highlight">.</span>
 					</b>
 				</Link>
 
