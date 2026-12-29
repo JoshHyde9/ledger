@@ -22,18 +22,8 @@ type PurchaseCardProps = {
 	onDeleteAction: () => void;
 };
 
-// Reusable detail field
-const Detail = ({ label, value }: { label: string; value: string }) => {
-	return (
-		<div className="min-w-0 space-y-1">
-			<p className="text-xs text-muted-foreground">{label}</p>
-			<p className="truncate text-sm font-medium">{value}</p>
-		</div>
-	);
-};
-
 export const PurchaseCard = ({
-	purchase: t,
+	purchase,
 	status,
 	statement,
 	hasReceipt,
@@ -58,27 +48,27 @@ export const PurchaseCard = ({
 					<div className="flex items-start justify-between gap-4">
 						<div className="min-w-0 space-y-1">
 							<div className="flex flex-wrap items-center gap-2">
-								<h3 className="font-semibold">{t.party}</h3>
+								<h3 className="font-semibold">{purchase.party}</h3>
 
 								<Badge variant={statusVariant}>{status}</Badge>
 							</div>
 
 							<p className="text-xs text-muted-foreground">
-								{t.ref} · {t.date}
+								{purchase.ref} · {purchase.date}
 							</p>
 						</div>
 
 						<div className="shrink-0 text-right">
-							<p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">{fmt(t.amt)}</p>
+							<p className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">{fmt(purchase.amt)}</p>
 
 							<p className="text-xs text-muted-foreground">
-								{t.gst ? `Including ${fmt(gst(t))} GST` : "No GST claimed"}
+								{purchase.gst ? `Including ${fmt(gst(purchase))} GST` : "No GST claimed"}
 							</p>
 						</div>
 					</div>
 
 					{/* Description */}
-					<p className="text-sm text-muted-foreground">{t.desc}</p>
+					<p className="text-sm text-muted-foreground">{purchase.desc}</p>
 
 					{/* Evidence summary */}
 					<div className="flex flex-wrap items-center gap-2 border-t pt-3">
@@ -118,17 +108,17 @@ export const PurchaseCard = ({
 								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 									<div className="space-y-1">
 										<p className="text-xs text-muted-foreground">Supplier</p>
-										<p className="text-sm font-medium">{t.party}</p>
+										<p className="text-sm font-medium">{purchase.party}</p>
 									</div>
 
 									<div className="space-y-1">
 										<p className="text-xs text-muted-foreground">Reference</p>
-										<p className="text-sm font-medium">{t.ref}</p>
+										<p className="text-sm font-medium">{purchase.ref}</p>
 									</div>
 
 									<div className="space-y-1">
 										<p className="text-xs text-muted-foreground">GST</p>
-										<p className="text-sm font-medium tabular-nums">{t.gst ? fmt(gst(t)) : "—"}</p>
+										<p className="text-sm font-medium tabular-nums">{purchase.gst ? fmt(gst(purchase)) : "—"}</p>
 									</div>
 
 									<div className="space-y-1">
@@ -143,7 +133,7 @@ export const PurchaseCard = ({
 
 									<CategorySelect
 										compact
-										value={t.categoryId ? String(t.categoryId) : ""}
+										value={purchase.categoryId ? String(purchase.categoryId) : ""}
 										onChangeAction={onCategoryChangeAction}
 									/>
 								</div>
@@ -183,7 +173,7 @@ export const PurchaseCard = ({
 												<p className="text-sm font-medium">Bank statement</p>
 
 												{statement ? (
-													<a href={`/purchases/${t.id}`} className="mt-1 block text-xs text-primary hover:underline">
+													<a href={`/purchases/${purchase.id}`} className="mt-1 block text-xs text-primary hover:underline">
 														{statement.date} · {fmt(Math.abs(statement.amt))}
 													</a>
 												) : (
@@ -197,14 +187,14 @@ export const PurchaseCard = ({
 								{/* Actions */}
 								<div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
 									<Button variant="outline" size="sm" asChild>
-										<Link href={`/purchases/${t.id}`}>
+										<Link href={`/purchases/${purchase.id}`}>
 											View purchase
 											<ExternalLink className="ml-2 size-3.5" />
 										</Link>
 									</Button>
 
 									<div className="flex items-center gap-2">
-										{!t.paid && (
+										{!purchase.paid && (
 											<Button variant="outline" size="sm" onClick={onPayAction}>
 												Mark paid
 											</Button>
