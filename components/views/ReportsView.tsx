@@ -37,7 +37,7 @@ export const ReportsView = () => {
 		<Page title="Reports">
 			{/* Period selection and export */}
 			<div className="flex flex-wrap items-center gap-2">
-				<NativeSelect className="max-w-64" value={period} onChange={(e) => setPeriod(e.target.value as PeriodKey)}>
+				<NativeSelect className="max-w-64 bg-card" value={period} onChange={(e) => setPeriod(e.target.value as PeriodKey)}>
 					{Object.entries(periodOptions).map(([key, value]) => (
 						<option key={key} value={key}>
 							{value[0]}
@@ -45,7 +45,7 @@ export const ReportsView = () => {
 					))}
 				</NativeSelect>
 
-				<Button variant="outline" onClick={() => exportTransactionsCsv(S.tx)}>
+				<Button onClick={() => exportTransactionsCsv(S.tx)}>
 					Export CSV
 				</Button>
 			</div>
