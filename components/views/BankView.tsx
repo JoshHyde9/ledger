@@ -64,7 +64,7 @@ const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
 						onClick={() => {
 							const t = matches.find((x) => String(x.t.id) === val)?.t;
 							const aside =
-								isIncome && t ? calcAside(t.ref + " · " + t.party, b.amt, gst(t) / t.amt, settings) : undefined;
+								isIncome && t ? calcAside(`${t.ref} · ${t.party}`, b.amt, gst(t) / t.amt, settings) : undefined;
 							if (aside) onPaid(aside);
 							A.reconcile(b.id, Number(val), aside);
 						}}
@@ -121,7 +121,7 @@ export const BankView = () => {
 	return (
 		<Page title="Bank reconciliation">
 			<ImportDropzone />
-			{notice && <SetAside n={notice} onClose={() => setNotice(null)} />}
+			{notice && <SetAside notice={notice} onCloseAction={() => setNotice(null)} />}
 			<StatGrid>
 				<StatCard label="To reconcile" value={open.length} cls={open.length ? statusStyles.warn : statusStyles.pos} />
 				<StatCard label="Reconciled" value={S.bank.filter((b) => b.st === "rec").length} />
