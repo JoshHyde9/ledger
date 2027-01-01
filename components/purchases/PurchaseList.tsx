@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useDialog } from "@/components/DialogProvider";
 import { hasReceipt, isClaimReady, matchedLine } from "@/components/purchases/claim";
 import { EvidenceBadge } from "@/components/purchases/EvidenceBadge";
 import { PurchaseCard } from "@/components/purchases/PurchaseCard";
@@ -19,6 +20,8 @@ const filterTabs: [Filter, string][] = [
 
 export const PurchaseList = () => {
 	const { S, A } = useLedger();
+	const dialog = useDialog();
+
 	const [filter, setFilter] = useState<Filter>("all");
 
 	const purchases = S.tx.filter((purchase) => purchase.type === "bill");
@@ -29,12 +32,18 @@ export const PurchaseList = () => {
 		(first, second) => second.date.localeCompare(first.date) || second.id - first.id,
 	);
 
-	const confirmDelete = (purchase: Tx) =>
-		confirm(
-			hasReceipt(purchase)
+	const confirmDelete = async (purchase: Tx) => {
+		const ok = await dialog({
+			title: "Delete this purchase?",
+			description: hasReceipt(purchase)
 				? `Delete this purchase and its ${purchase.receipts?.length} receipt file(s)? You need to keep business records for at least 5 years.`
 				: "Delete this entry?",
-		) && A.del(purchase.id);
+			confirmLabel: "Delete purchase",
+			destructive: true,
+    });
+
+		if (ok) A.del(purchase.id)
+  };
 
 	return (
 		<>

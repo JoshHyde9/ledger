@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { BankCard } from "@/components/bank/BankCard";
 import { ImportDropzone } from "@/components/bank/ImportDropzone";
+import { useDialog } from "@/components/DialogProvider";
 import { SetAside } from "@/components/SetAside";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,6 +27,7 @@ import type { Aside, BankLine } from "@/lib/types";
 
 const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
 	const { S, A, settings } = useLedger();
+	const dialog = useDialog();
 
 	const isIncome = b.amt > 0;
 
@@ -40,7 +42,7 @@ const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
 	return (
 		<Card>
 			<CardContent className="space-y-3">
-        <div className="flex justify-between gap-3 border-b py-1.5 font-semibold">
+				<div className="flex justify-between gap-3 border-b py-1.5 font-semibold">
 					<span>
 						{b.date} · {b.desc}
 					</span>
@@ -97,10 +99,16 @@ const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
 					</Button>
 					<Button
 						variant="ghost"
-						onClick={() =>
-							confirm("Delete this bank line? Importing your statement again would bring it back.") &&
-							A.deleteBankLine(b.id)
-						}
+						onClick={async () => {
+							const ok = await dialog({
+								title: "Delete bank line?",
+								description: "Delete this bank line? Importing your statement again would bring it back.",
+								confirmLabel: "Delete line",
+								destructive: true,
+							});
+
+							if (ok) A.deleteBankLine(b.id);
+						}}
 					>
 						Delete
 					</Button>
@@ -112,6 +120,8 @@ const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
 
 export const BankView = () => {
 	const { S, A } = useLedger();
+	const dialog = useDialog();
+
 	const [notice, setNotice] = useState<Aside | null>(null);
 
 	const so = (a: BankLine, b: BankLine) => b.date.localeCompare(a.date);
@@ -131,11 +141,16 @@ export const BankView = () => {
 					<Button
 						variant="outline"
 						size="sm"
-						onClick={() =>
-							confirm(
-								`Delete all ${open.length} bank lines still to reconcile? Importing your statement again would bring them back.`,
-							) && A.clearBankLines("open")
-						}
+						onClick={async () => {
+							const ok = await dialog({
+								title: `Delete all ${open.length} bank lines still to reconcile?`,
+								description: "Importing your statement again would bring them back.",
+								confirmLabel: "Delete all",
+								destructive: true,
+							});
+
+							if (ok) A.clearBankLines("open");
+						}}
 					>
 						Delete all {open.length} lines to reconcile
 					</Button>
@@ -168,13 +183,15 @@ export const BankView = () => {
 								<Button
 									variant="outline"
 									size="sm"
-									onClick={() =>
-										confirm(
-											`Delete all ${
-												done.filter((b) => b.st === "ign").length
-											} ignored bank lines? Importing your statement again would bring them back.`,
-										) && A.clearBankLines("ign")
-									}
+									onClick={async () => {
+										const ok = await dialog({
+											title: `Delete all ${done.filter((b) => b.st === "ign").length} ignored bank lines?`,
+											description: "Importing your statement again would bring them back.",
+											confirmLabel: "Delete all",
+											destructive: true,
+										});
+										if (ok) A.clearBankLines("ign");
+									}}
 								>
 									Delete all ignored lines ({done.filter((b) => b.st === "ign").length})
 								</Button>
@@ -189,27 +206,35 @@ export const BankView = () => {
 									key={b.id}
 									b={b}
 									transaction={t}
-									onUndoAction={() => {
+									onUndoAction={async () => {
 										const n = t?.receipts?.length ?? 0;
 
 										if (
 											b.made &&
 											t &&
-											!confirm(
-												`Undo will delete ${t.ref} (${t.party}), which was created from this bank line${
+											!(await dialog({
+												title: `Undo and delete ${t.ref}?`,
+												description: `${t.ref} (${t.party}) was created from this bank line. Undo will delete it${
 													n ? `, along with its ${n} receipt file${n > 1 ? "s" : ""}` : ""
-												}, and put the line back in To reconcile. Continue?`,
-											)
+												}, and put the line back in To reconcile.`,
+												confirmLabel: "Undo and delete",
+												destructive: true,
+											}))
 										) {
 											return;
 										}
 
 										A.undo(b.id);
 									}}
-									onDeleteAction={() =>
-										confirm("Delete this ignored bank line? Importing your statement again would bring it back.") &&
-										A.deleteBankLine(b.id)
-									}
+									onDeleteAction={async () => {
+										const ok = await dialog({
+											title: "Delete this ignored bank line?",
+											description: "Importing your statement again would bring it back.",
+											confirmLabel: "Delete line",
+											destructive: true,
+										});
+										if (ok) A.deleteBankLine(b.id);
+									}}
 								/>
 							);
 						})}

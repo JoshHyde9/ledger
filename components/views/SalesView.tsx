@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 
+import { useDialog } from "@/components/DialogProvider";
 import { InvoiceForm } from "@/components/form/InvoiceForm";
 import { SendInvoiceForm } from "@/components/form/SendInvoiceForm";
 import { SalesCard } from "@/components/sales/SalesCard";
@@ -25,8 +26,10 @@ const tabs: [Filter, string][] = [
 
 // A sale with GST is a tax invoice; a sale without GST is a standard invoice
 export function SalesView() {
-	const { S, A } = useLedger(),
-		[f, setF] = useState<Filter>("all"),
+	const { S, A } = useLedger();
+	const dialog = useDialog();
+
+	const [f, setF] = useState<Filter>("all"),
 		[editing, setEditing] = useState<Tx | null>(null),
 		[sending, setSending] = useState<Tx | null>(null);
 	const [copying, setCopying] = useState<Tx | null>(null);
@@ -83,16 +86,16 @@ export function SalesView() {
 							setCopying(invoice);
 							window.scrollTo({ top: 0, behavior: "smooth" });
 						}}
-						onEditAction={(invoice) => {
+						onEditAction={async (invoice) => {
 							const sent = lastSent(invoice);
 
 							if (
 								sent &&
-								!confirm(
-									"This invoice was emailed on " +
-										sent +
-										". Your customer still has the old version, so you will need to send the updated one. Edit anyway?",
-								)
+								(await dialog({
+									title: "Edit an emailed invoice?",
+									description: `This invoice was emailed on ${sent}. Your customer still has the old version, so you will need to send the updated one. Edit anyway?`,
+									confirmLabel: "Edit anyway",
+								}))
 							)
 								return;
 
@@ -100,13 +103,18 @@ export function SalesView() {
 							window.scrollTo({ top: 0, behavior: "smooth" });
 						}}
 						onPayAction={(invoice) => A.pay(invoice.id)}
-						onDeleteAction={(invoice) =>
-							confirm(
-								S.bank.some((b) => b.txId === invoice.id)
+						onDeleteAction={async (invoice) => {
+							const ok = await dialog({
+								title: "Delete this invoice?",
+								description: S.bank.some((b) => b.txId === invoice.id)
 									? "Delete this invoice? It is matched to a bank line, which will go back to “To reconcile”. To fix a wrong match without deleting anything, use Undo on the Bank tab instead."
 									: "Delete this entry?",
-							) && A.del(invoice.id)
-						}
+								confirmLabel: "Delete invoice",
+								destructive: true,
+							});
+
+							if (ok) A.del(invoice.id);
+						}}
 					/>
 				))
 			) : (

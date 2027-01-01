@@ -1,4 +1,6 @@
 import { type ChangeEvent, useState } from "react";
+
+import { useDialog } from "@/components/DialogProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 import { useLedger } from "@/lib/ledger";
@@ -8,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 export const ReceiptCell = ({ purchase }: { purchase: Tx }) => {
 	const { A } = useLedger();
+	const dialog = useDialog();
 
 	const [error, setError] = useState("");
 	const [isUploading, setIsUploading] = useState(false);
@@ -47,10 +50,16 @@ export const ReceiptCell = ({ purchase }: { purchase: Tx }) => {
 						variant="ghost"
 						size="sm"
 						aria-label={`Remove ${receipt.name}`}
-						onClick={() =>
-							confirm("Remove this receipt? You need to keep business records for at least 5 years.") &&
-							A.deleteReceipt(receipt.id)
-						}
+						onClick={async () => {
+							const ok = await dialog({
+								title: "Remove this receipt?",
+								description: "You need to keep business records for at least 5 years.",
+								confirmLabel: "Remove receipt",
+								destructive: true,
+							});
+
+							if (ok) A.deleteReceipt(receipt.id);
+						}}
 					>
 						✕
 					</Button>

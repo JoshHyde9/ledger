@@ -1,6 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
 import { LedgerProvider, useLedger } from "@/lib/ledger";
+import { DialogProvider } from "./DialogProvider";
 import { MainNav } from "./navigation/MainNav";
 
 function Inner({ children }: { children: ReactNode }) {
@@ -22,7 +23,9 @@ function Inner({ children }: { children: ReactNode }) {
 export default function Shell({ children }: { children: ReactNode }) {
 	return (
 		<LedgerProvider>
-			<Inner>{children}</Inner>
+			<DialogProvider>
+				<Inner>{children}</Inner>
+			</DialogProvider>
 		</LedgerProvider>
 	);
 }
