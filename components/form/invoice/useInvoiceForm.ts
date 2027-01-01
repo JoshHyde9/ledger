@@ -7,6 +7,7 @@ import { autofillCustomer, businessNames, type CustomerLookupField, customerName
 import {
 	buildInvoice,
 	completeLines,
+	draftFromCopy,
 	draftFromInvoice,
 	emptyDraft,
 	emptyLineItem,
@@ -17,16 +18,24 @@ import {
 	validateInvoice,
 } from "./invoice-form";
 
-export const useInvoiceForm = (editing?: Tx, onDone?: () => void) => {
+export const useInvoiceForm = (editing?: Tx, onDone?: () => void, copyOf?: Tx) => {
 	const { S: ledger, A: actions, settings } = useLedger();
 	const canChargeGst = settings.gstRegistered;
 
 	const defaultKind: InvoiceKind = canChargeGst ? "tax" : "std";
 	const [kind, setKind] = useState<InvoiceKind>(() => {
-		if (editing) return editing.gst ? "tax" : "std";
-    return defaultKind;
+		const source = editing ?? copyOf;
+    if (editing) return source?.gst ? "tax" : "std";
+
+		return defaultKind;
+  });
+
+	const [draft, setDraft] = useState<InvoiceDraft>(() => {
+		if (editing) return draftFromInvoice(editing);
+
+		return copyOf ? draftFromCopy(copyOf) : emptyDraft();
 	});
-	const [draft, setDraft] = useState<InvoiceDraft>(() => (editing ? draftFromInvoice(editing) : emptyDraft()));
+
 	const [error, setError] = useState("");
 
 	const isTaxInvoice = kind === "tax" && canChargeGst;
@@ -51,23 +60,23 @@ export const useInvoiceForm = (editing?: Tx, onDone?: () => void) => {
 	const addLineItem = () => setDraft((current) => ({ ...current, lineItems: [...current.lineItems, emptyLineItem()] }));
 
 	const removeLineItem = (index: number) =>
-    setDraft((current) => ({ ...current, lineItems: current.lineItems.filter((_, i) => i !== index) }));
+		setDraft((current) => ({ ...current, lineItems: current.lineItems.filter((_, i) => i !== index) }));
 
-  const reset = () => {
-    setDraft(emptyDraft());
-    setError("");
-  }
+	const reset = () => {
+		setDraft(emptyDraft());
+		setError("");
+	};
 
-  // Editing: leave edit mode. New invoice: clear the form
-  const cancel = () => {
-    if (editing) {
-      onDone?.();
-      return;
-    }
+	// Editing: leave edit mode. New invoice: clear the form
+	const cancel = () => {
+		if (editing || copyOf) {
+			onDone?.();
+			return;
+		}
 
-    setKind(defaultKind);
-    reset();
-  }
+		setKind(defaultKind);
+		reset();
+	};
 
 	const save = () => {
 		const linesToSave = completeLines(draft.lineItems, isTaxInvoice);
@@ -84,6 +93,7 @@ export const useInvoiceForm = (editing?: Tx, onDone?: () => void) => {
 		}
 		actions.addTx(invoice);
     reset();
+    if (copyOf) onDone?.();
 	};
 
 	return {
@@ -103,7 +113,7 @@ export const useInvoiceForm = (editing?: Tx, onDone?: () => void) => {
 		subtotal: sum(lines, lineNet),
 		gstTotal: sum(lines, lineGst),
 		error,
-    save,
+		save,
 		cancel,
 	};
 };

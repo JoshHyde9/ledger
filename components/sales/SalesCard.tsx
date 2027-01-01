@@ -2,6 +2,7 @@
 
 import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
+import { useRef } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -26,6 +27,7 @@ type SalesCardProps = {
 	onEditAction: (invoice: Tx) => void;
 	onPayAction: (invoice: Tx) => void;
 	onDeleteAction: (invoice: Tx) => void;
+	onDuplicateAction: (invoice: Tx) => void;
 };
 
 export const SalesCard = ({
@@ -36,7 +38,10 @@ export const SalesCard = ({
 	onEditAction,
 	onPayAction,
 	onDeleteAction,
+	onDuplicateAction,
 }: SalesCardProps) => {
+	const movingToFormRef = useRef(false);
+
 	return (
 		<Card className="border-border/70 shadow-sm py-3 md:py-6">
 			<CardContent className="px-3 md:px-6">
@@ -110,14 +115,38 @@ export const SalesCard = ({
 									</Button>
 								</DropdownMenuTrigger>
 
-								<DropdownMenuContent align="end" className="border-border bg-card text-card-foreground shadow-lg">
+								<DropdownMenuContent
+									align="end"
+									className="border-border bg-card text-card-foreground shadow-lg"
+									onCloseAutoFocus={(e) => {
+										// Stops focus returning to the MoreHorizontal button to stop the smooth scroll from grabbing onto it
+										if (movingToFormRef.current) e.preventDefault();
+										movingToFormRef.current = false;
+									}}
+								>
 									{!t.paid && (
 										<>
-											<DropdownMenuItem onClick={() => onEditAction(t)}>Edit invoice</DropdownMenuItem>
+											<DropdownMenuItem
+												onClick={() => {
+													movingToFormRef.current = true;
+													onEditAction(t);
+												}}
+											>
+												Edit invoice
+											</DropdownMenuItem>
 											<DropdownMenuItem onClick={() => onPayAction(t)}>Mark as paid</DropdownMenuItem>
 											<DropdownMenuSeparator />
 										</>
 									)}
+
+									<DropdownMenuItem
+										onClick={() => {
+											movingToFormRef.current = true;
+											onDuplicateAction(t);
+										}}
+									>
+										Duplicate invoice
+									</DropdownMenuItem>
 
 									<DropdownMenuItem
 										className="text-destructive focus:text-destructive"

@@ -29,6 +29,8 @@ export function SalesView() {
 		[f, setF] = useState<Filter>("all"),
 		[editing, setEditing] = useState<Tx | null>(null),
 		[sending, setSending] = useState<Tx | null>(null);
+	const [copying, setCopying] = useState<Tx | null>(null);
+
 	const all = S.tx.filter((t) => t.type === "inv");
 	const pick = (k: Filter) => all.filter((t) => k === "all" || (k === "tax") === t.gst);
 	const rows = pick(f).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
@@ -41,7 +43,15 @@ export function SalesView() {
 					onCloseAction={() => setSending(null)}
 				/>
 			)}
-			<InvoiceForm key={editing?.id ?? "new"} editing={editing ?? undefined} onDoneAction={() => setEditing(null)} />
+			<InvoiceForm
+				key={editing ? `edit-${editing.id}` : copying ? `copy-${copying.id}` : "new"}
+				editing={editing ?? undefined}
+				copyOf={copying ?? undefined}
+				onDoneAction={() => {
+					setEditing(null);
+					setCopying(null);
+				}}
+			/>
 
 			<fieldset className="flex flex-wrap gap-2" aria-label="Filter sales">
 				{tabs.map(([k, l]) => (
@@ -66,6 +76,11 @@ export function SalesView() {
 						lastSent={lastSent(t)}
 						onEmailAction={(invoice) => {
 							setSending(invoice);
+							window.scrollTo({ top: 0, behavior: "smooth" });
+						}}
+						onDuplicateAction={(invoice) => {
+							setEditing(null);
+							setCopying(invoice);
 							window.scrollTo({ top: 0, behavior: "smooth" });
 						}}
 						onEditAction={(invoice) => {

@@ -57,6 +57,12 @@ export const draftFromInvoice = (invoice: Tx): InvoiceDraft => {
 	};
 };
 
+export const draftFromCopy = (invoice: Tx): InvoiceDraft => ({
+  ...draftFromInvoice(invoice),
+  issueDate: today(),
+  dueDate: addDays(14),
+})
+
 export const toLine = (item: LineItemDraft, isTaxInvoice: boolean): Line => ({
 	desc: item.description.trim(),
 	qty: parseFloat(item.quantity) || 0,

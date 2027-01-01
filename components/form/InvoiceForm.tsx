@@ -12,8 +12,17 @@ import { Separator } from "@/components/ui/separator";
 import type { Tx } from "@/lib/types";
 
 // Pass `editing` to change an unpaid invoice instead of creating a new one
-export function InvoiceForm({ editing, onDoneAction }: { editing?: Tx; onDoneAction?: () => void } = {}) {
-	const form = useInvoiceForm(editing, onDoneAction);
+// Pass `copyOf` to grab pre-existing invoice data
+export function InvoiceForm({
+	editing,
+	copyOf,
+	onDoneAction,
+}: {
+	editing?: Tx;
+	copyOf?: Tx;
+	onDoneAction?: () => void;
+} = {}) {
+	const form = useInvoiceForm(editing, onDoneAction, copyOf);
 
 	return (
 		<Card>
@@ -22,7 +31,11 @@ export function InvoiceForm({ editing, onDoneAction }: { editing?: Tx; onDoneAct
 					{editing ? `Edit ${editing.ref}` : `New ${form.isTaxInvoice ? "tax invoice" : "invoice"}`}
 				</CardTitle>
 				<CardDescription>
-					{editing ? `Edit ${editing.ref}'s information.` : "Enter your business and customer information."}
+					{editing
+						? `Edit ${editing.ref}'s information.`
+						: copyOf
+							? `Copied from ${copyOf.ref}. Check the details, then save.`
+							: "Enter your business and customer information."}
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4">
