@@ -1,4 +1,7 @@
 "use client";
+
+import type { Aside } from "@/lib/types";
+
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -6,7 +9,6 @@ import { Card, CardContent } from "@/components/ui/card";
 
 import { fmt } from "@/lib/ledger";
 import { asideTotal } from "@/lib/tax";
-import type { Aside } from "@/lib/types";
 
 const Line = ({ label, amount }: { label: string; amount: number }) => (
 		<div className="flex justify-between gap-3">

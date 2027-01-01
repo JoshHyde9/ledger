@@ -1,6 +1,3 @@
-import { and, asc, count, desc, eq, isNotNull, isNull, ne } from "drizzle-orm";
-import { DEFAULT_CATEGORIES } from "@/lib/categories";
-import { defaultSettings } from "../lib/defaults";
 import type {
 	Aside,
 	BankLine,
@@ -13,6 +10,12 @@ import type {
 	Tx,
 	TxType,
 } from "../lib/types";
+
+import { and, asc, count, desc, eq, isNotNull, isNull, ne } from "drizzle-orm";
+
+import { DEFAULT_CATEGORIES } from "@/lib/categories";
+
+import { defaultSettings } from "../lib/defaults";
 import { db } from "./index";
 import { bankLines, categories, invoiceEmails, receipts, settings, transactions } from "./schema";
 

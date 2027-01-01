@@ -1,9 +1,16 @@
+import type { Tx } from "@/lib/types";
+import type { CustomerLookupField, } from "./customers";
+import type {
+	InvoiceDraft,
+	InvoiceKind,
+	LineItemDraft,
+} from "./invoice-form";
+
 import { useState } from "react";
 
 import { lineGst, lineNet, sum, useLedger } from "@/lib/ledger";
-import type { Tx } from "@/lib/types";
 
-import { autofillCustomer, businessNames, type CustomerLookupField, customerNames } from "./customers";
+import { autofillCustomer, businessNames, customerNames } from "./customers";
 import {
 	buildInvoice,
 	completeLines,
@@ -11,9 +18,6 @@ import {
 	draftFromInvoice,
 	emptyDraft,
 	emptyLineItem,
-	type InvoiceDraft,
-	type InvoiceKind,
-	type LineItemDraft,
 	toLine,
 	validateInvoice,
 } from "./invoice-form";

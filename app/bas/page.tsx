@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
+
 import { BASView } from "@/components/views/BASView";
+
 import { getSettings } from "@/db/queries";
 
 export const dynamic = "force-dynamic";

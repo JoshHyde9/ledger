@@ -1,15 +1,17 @@
 "use client";
+
+import type { Tx } from "@/lib/types";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+
 import { CustomerDetails } from "@/components/form/invoice/CustomerDetails";
 import { InvoiceTotals } from "@/components/form/invoice/InvoiceTotals";
 import { InvoiceTypeSelector } from "@/components/form/invoice/InvoiceTypeSelector";
 import { LineItems } from "@/components/form/invoice/LineItems";
 import { SettingsWarning } from "@/components/form/invoice/SettingsWarning";
 import { useInvoiceForm } from "@/components/form/invoice/useInvoiceForm";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-
-import type { Tx } from "@/lib/types";
 
 // Pass `editing` to change an unpaid invoice instead of creating a new one
 // Pass `copyOf` to grab pre-existing invoice data

@@ -1,4 +1,7 @@
 "use client";
+
+import type { SendResult, Tx } from "@/lib/types";
+
 import Link from "next/link";
 import { useState } from "react";
 
@@ -12,7 +15,6 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { defaultEmail } from "@/lib/invoice-email";
 import { useLedger } from "@/lib/ledger";
-import type { SendResult, Tx } from "@/lib/types";
 
 // Emails one invoice (with its PDF attached) to one address
 export function SendInvoiceForm({ tx, onCloseAction }: { tx: Tx; onCloseAction: () => void }) {

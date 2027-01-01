@@ -1,7 +1,8 @@
+import type { Settings } from "@/lib/types";
+
 import Link from "next/link";
 
 import { validAbn } from "@/lib/ledger";
-import type { Settings } from "@/lib/types";
 
 // Points out business details that are missing from Settings
 export const SettingsWarning = ({ isTaxInvoice, settings }: { isTaxInvoice: boolean; settings: Settings }) => {

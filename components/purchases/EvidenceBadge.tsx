@@ -1,7 +1,8 @@
-import { hasReceipt } from "@/components/purchases/claim";
+import type { Tx } from "@/lib/types";
+
 import { Badge } from "@/components/ui/badge";
 
-import type { Tx } from "@/lib/types";
+import { hasReceipt } from "@/components/purchases/claim";
 
 export const EvidenceBadge = ({ purchase, isReady }: { purchase: Tx; isReady: boolean }) => {
 	if (isReady) {

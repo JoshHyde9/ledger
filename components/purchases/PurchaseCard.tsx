@@ -1,14 +1,19 @@
 "use client";
 
+import type { ReactNode, } from "react";
+import type { BankLine, Tx } from "@/lib/types";
+
 import { ChevronDown, ChevronUp, ExternalLink, Landmark, ReceiptText, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
-import { CategorySelect } from "@/components/categories/CategorySelect";
+import { useState } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+
+import { CategorySelect } from "@/components/categories/CategorySelect";
+
 import { fmt, gst } from "@/lib/ledger";
-import type { BankLine, Tx } from "@/lib/types";
 
 type PurchaseCardProps = {
 	purchase: Tx;

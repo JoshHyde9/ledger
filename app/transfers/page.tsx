@@ -1,3 +1,4 @@
-'use client';
-import { TransfersView } from '@/components/views/TransfersView';
+"use client";
+
+import { TransfersView } from "@/components/views/TransfersView";
 export default TransfersView;

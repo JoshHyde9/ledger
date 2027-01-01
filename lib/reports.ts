@@ -1,5 +1,6 @@
-import { gst, net, status, sum } from "@/lib/ledger";
 import type { Tx } from "@/lib/types";
+
+import { gst, net, status, sum } from "@/lib/ledger";
 
 // Group transactions by customer or supplier
 export function groupTransactions(transactions: Tx[], amount: (t: Tx) => number = net) {

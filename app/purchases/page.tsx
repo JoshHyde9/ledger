@@ -1,3 +1,4 @@
-'use client';
-import { PurchasesView } from '@/components/views/PurchasesView';
+"use client";
+
+import { PurchasesView } from "@/components/views/PurchasesView";
 export default PurchasesView;

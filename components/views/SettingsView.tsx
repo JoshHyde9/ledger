@@ -1,7 +1,10 @@
 "use client";
-import { type ChangeEvent, useEffect, useState } from "react";
 
-import { CategoriesCard } from "@/components/categories/CategoriesCard";
+import type { ChangeEvent, } from "react";
+import type { LegacyData, Settings } from "@/lib/types";
+
+import { useEffect, useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -9,12 +12,13 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+
+import { CategoriesCard } from "@/components/categories/CategoriesCard";
 import { FormGrid } from "@/components/util/FormGrid";
 import { Page } from "@/components/util/Page";
 
 import { fmt, useLedger, validAbn } from "@/lib/ledger";
 import { estimateTax } from "@/lib/tax";
-import type { LegacyData, Settings } from "@/lib/types";
 
 export function SettingsView() {
 	const { S, A, settings: s, setSettings } = useLedger();

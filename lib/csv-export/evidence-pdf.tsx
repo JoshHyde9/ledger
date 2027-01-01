@@ -1,6 +1,8 @@
-import { Document, Image, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
-import { gst } from "../money";
 import type { BankLine, Tx } from "../types";
+
+import { Document, Image, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
+
+import { gst } from "../money";
 
 export interface EvidenceReceipt {
 	name: string;

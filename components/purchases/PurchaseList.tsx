@@ -1,15 +1,17 @@
+import type { Tx } from "@/lib/types";
+
 import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 import { useDialog } from "@/components/DialogProvider";
 import { hasReceipt, isClaimReady, matchedLine } from "@/components/purchases/claim";
 import { EvidenceBadge } from "@/components/purchases/EvidenceBadge";
 import { PurchaseCard } from "@/components/purchases/PurchaseCard";
 import { ReceiptCell } from "@/components/purchases/ReceiptCell";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 
 import { status, useLedger } from "@/lib/ledger";
-import type { Tx } from "@/lib/types";
 
 type Filter = "all" | "todo" | "ready";
 const filterTabs: [Filter, string][] = [

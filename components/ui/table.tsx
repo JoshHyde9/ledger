@@ -1,4 +1,5 @@
-import * as React from 'react';
+import type * as React from 'react';
+
 import { cn } from '@/lib/utils';
 
 function Table({ className, ...props }: React.ComponentProps<'table'>) {
@@ -13,4 +14,5 @@ const TableBody = ({ className, ...p }: React.ComponentProps<'tbody'>) => <tbody
 const TableRow = ({ className, ...p }: React.ComponentProps<'tr'>) => <tr className={cn('border-b transition-colors hover:bg-muted/50', className)} {...p} />;
 const TableHead = ({ className, ...p }: React.ComponentProps<'th'>) => <th className={cn('h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-muted-foreground', className)} {...p} />;
 const TableCell = ({ className, ...p }: React.ComponentProps<'td'>) => <td className={cn('p-2 align-middle whitespace-nowrap', className)} {...p} />;
-export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell };
+
+export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow };

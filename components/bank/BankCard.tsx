@@ -1,12 +1,13 @@
 "use client";
 
+import type { BankLine, Tx } from "@/lib/types";
+
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 import { fmt } from "@/lib/ledger";
-import type { BankLine, Tx } from "@/lib/types";
 
 type BankCardProps = {
 	b: BankLine;

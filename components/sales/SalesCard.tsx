@@ -1,5 +1,7 @@
 "use client";
 
+import type { Tx } from "@/lib/types";
+
 import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
@@ -17,7 +19,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 
 import { fmt, gst } from "@/lib/ledger";
-import type { Tx } from "@/lib/types";
 
 type SalesCardProps = {
 	invoice: Tx;

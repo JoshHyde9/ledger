@@ -1,11 +1,14 @@
-import { type ChangeEvent, useState } from "react";
+import type { ChangeEvent, } from "react";
+import type { Tx } from "@/lib/types";
+
+import { useState } from "react";
+
+import { Button, buttonVariants } from "@/components/ui/button";
 
 import { useDialog } from "@/components/DialogProvider";
-import { Button, buttonVariants } from "@/components/ui/button";
 
 import { useLedger } from "@/lib/ledger";
 import { ACCEPT, checkFile } from "@/lib/receipts";
-import type { Tx } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const ReceiptCell = ({ purchase }: { purchase: Tx }) => {

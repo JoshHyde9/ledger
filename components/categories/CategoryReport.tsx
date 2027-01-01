@@ -1,6 +1,8 @@
 "use client";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
 import { categorySummary } from "@/lib/categories";
 import { fmt, useLedger } from "@/lib/ledger";
 

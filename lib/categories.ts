@@ -1,6 +1,6 @@
-import { gst, net } from "./money";
-
 import type { Category, Tx } from "./types";
+
+import { gst, net } from "./money";
 
 export const ATO_GROUPS = [
 	"Cost of sales",

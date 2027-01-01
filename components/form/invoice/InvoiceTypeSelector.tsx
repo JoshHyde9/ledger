@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
+import type { InvoiceKind } from "./invoice-form";
 
 import { cn } from "@/lib/utils";
-
-import type { InvoiceKind } from "./invoice-form";
 
 interface Props {
 	kind: InvoiceKind;

@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
 import { MobileNav } from "@/components/navigation/MobileNav";
 import { isActive, navigation } from "@/components/navigation/nav-links";
 import { ThemeToggle } from "@/components/navigation/ThemeToggle";
+
 import { cn } from "@/lib/utils";
 
 export const MainNav = ({ gstRegistered }: { gstRegistered: boolean }) => {

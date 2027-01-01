@@ -1,5 +1,6 @@
-import { fmt } from "./money";
 import type { Settings, Tx } from "./types";
+
+import { fmt } from "./money";
 
 const dmy = (s?: string) => (s ? s.split("-").reverse().join("/") : "");
 

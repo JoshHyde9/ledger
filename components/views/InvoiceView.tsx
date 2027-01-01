@@ -1,4 +1,7 @@
 "use client";
+
+import type { Line } from "@/lib/types";
+
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
@@ -6,7 +9,6 @@ import { useEffect } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 import { fmt, lineGst, lineNet, net, sum, useLedger, validAbn } from "@/lib/ledger";
-import type { Line } from "@/lib/types";
 
 const dmy = (s?: string) => (s ? s.split("-").reverse().join("/") : "");
 

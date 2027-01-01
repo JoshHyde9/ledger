@@ -1,3 +1,5 @@
+import type { Aside, Customer, Line } from "../lib/types";
+
 import {
 	boolean,
 	customType,
@@ -12,7 +14,6 @@ import {
 	timestamp,
 	unique,
 } from "drizzle-orm/pg-core";
-import type { Aside, Customer, Line } from "../lib/types";
 
 export const txType = pgEnum("tx_type", ["inv", "bill"]);
 export const bankStatus = pgEnum("bank_status", ["open", "rec", "ign"]);

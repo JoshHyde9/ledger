@@ -1,12 +1,13 @@
+import type { CustomerLookupField } from "./customers";
+import type { InvoiceDraft } from "./invoice-form";
+
 import { FileText } from "lucide-react";
 
-import { FormDatePicker } from "@/components/form/FormDatePicker";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import type { CustomerLookupField } from "./customers";
-import type { InvoiceDraft } from "./invoice-form";
+import { FormDatePicker } from "@/components/form/FormDatePicker";
 
 interface Props {
 	draft: InvoiceDraft;

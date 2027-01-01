@@ -1,11 +1,9 @@
 "use client";
 
+import type { Aside, BankLine } from "@/lib/types";
+
 import { useMemo, useState } from "react";
 
-import { BankCard } from "@/components/bank/BankCard";
-import { ImportDropzone } from "@/components/bank/ImportDropzone";
-import { useDialog } from "@/components/DialogProvider";
-import { SetAside } from "@/components/SetAside";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,6 +11,11 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+
+import { BankCard } from "@/components/bank/BankCard";
+import { ImportDropzone } from "@/components/bank/ImportDropzone";
+import { useDialog } from "@/components/DialogProvider";
+import { SetAside } from "@/components/SetAside";
 import { EmptyCard } from "@/components/util/EmptyCard";
 import { FormGrid } from "@/components/util/FormGrid";
 import { Page } from "@/components/util/Page";
@@ -23,7 +26,6 @@ import { fmt, gst, useLedger } from "@/lib/ledger";
 import { statusStyles } from "@/lib/styles";
 import { calcAside } from "@/lib/tax";
 import { findTransactionMatches } from "@/lib/transaction-matching";
-import type { Aside, BankLine } from "@/lib/types";
 
 const BLine = ({ b, onPaid }: { b: BankLine; onPaid: (n: Aside) => void }) => {
 	const { S, A, settings } = useLedger();

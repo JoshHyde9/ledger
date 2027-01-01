@@ -1,8 +1,11 @@
 "use client";
+
 import { FileText, UploadCloud, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+
 import { Button } from "@/components/ui/button";
+
 import { ACCEPT, checkFile } from "@/lib/receipts";
 import { cn } from "@/lib/utils";
 

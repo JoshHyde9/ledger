@@ -1,6 +1,7 @@
+import type { BankLine, Tx } from "@/lib/types";
+
 import { net, pad, periods, status, sum } from "@/lib/ledger";
 import { asideTotal } from "@/lib/tax";
-import type { BankLine, Tx } from "@/lib/types";
 
 export const getDashboardData = (transactions: Tx[], bankLines: BankLine[], gstRegistered: boolean) => {
 	const invoices = transactions.filter((t) => t.type === "inv");

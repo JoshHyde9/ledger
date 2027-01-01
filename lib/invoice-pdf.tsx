@@ -1,6 +1,8 @@
-import { Document, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
-import { fmt, lineGst, lineNet, net, sum } from "./money";
 import type { Line, Settings, Tx } from "./types";
+
+import { Document, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
+
+import { fmt, lineGst, lineNet, net, sum } from "./money";
 
 const dmy = (s?: string | null) => (s ? s.split("-").reverse().join("/") : "");
 

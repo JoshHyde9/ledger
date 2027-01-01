@@ -1,10 +1,12 @@
+import type { LineItemsLayoutProps, } from "./LineItemsTable";
+
 import { List, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 import { LineItemCards } from "./LineItemCards";
-import { type LineItemsLayoutProps, LineItemsTable } from "./LineItemsTable";
+import { LineItemsTable } from "./LineItemsTable";
 
 type Props = LineItemsLayoutProps & { isTaxInvoice: boolean; onAddAction: () => void };
 

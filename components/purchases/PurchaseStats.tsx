@@ -1,4 +1,5 @@
 "use client";
+
 import { hasReceipt, isClaimReady, matchedLine } from "@/components/purchases/claim";
 import { StatCard } from "@/components/util/StatCard";
 import { StatGrid } from "@/components/util/StatGrid";

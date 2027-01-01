@@ -1,12 +1,16 @@
 "use client";
+
+import type { BankLine, Tx } from "@/lib/types";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+
 import { fmt, gst, useLedger } from "@/lib/ledger";
-import type { BankLine, Tx } from "@/lib/types";
 
 const dmy = (s?: string) => (s ? s.split("-").reverse().join("/") : "");
 const isImage = (name: string) => /\.(jpe?g|png|webp)$/i.test(name); // HEIC and PDF can't be shown inline by every browser, so those get a link

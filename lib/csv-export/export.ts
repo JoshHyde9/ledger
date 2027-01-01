@@ -1,13 +1,16 @@
+import type { BankLine, Tx } from "../types";
+import type { EvidenceReceipt, } from "./evidence-pdf";
+
 import { createHash } from "node:crypto";
 import { strToU8, Zip, ZipDeflate, ZipPassThrough } from "fflate";
+
 import { getLedger, getReceipt, getSettings } from "../../db/queries";
 import { categorySummary } from "../categories";
 import { renderInvoicePdf } from "../invoice-pdf";
 import { gst, lineGst, lineNet, net } from "../money";
 import { sniffMime } from "../receipts";
-import type { BankLine, Tx } from "../types";
 import { csv } from "./csv";
-import { type EvidenceReceipt, renderEvidencePdf } from "./evidence-pdf";
+import { renderEvidencePdf } from "./evidence-pdf";
 
 const dmy = (s?: string) => (s ? s.split("-").reverse().join("/") : "");
 // Names inside the ZIP come from people (suppliers, file names), so they are cleaned: no folders, no "..", no odd characters

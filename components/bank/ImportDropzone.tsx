@@ -1,7 +1,9 @@
 "use client";
 
+import type { DragEvent, } from "react";
+
 import { UploadCloud } from "lucide-react";
-import { type DragEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 

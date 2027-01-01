@@ -1,8 +1,11 @@
+import type { LineItemDraft, } from "./invoice-form";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+
 import { fmt } from "@/lib/money";
 
-import { type LineItemDraft, lineAmount } from "./invoice-form";
+import { lineAmount } from "./invoice-form";
 
 export interface LineItemsLayoutProps {
 	items: LineItemDraft[];

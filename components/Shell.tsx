@@ -1,6 +1,9 @@
 "use client";
+
 import type { ReactNode } from "react";
+
 import { LedgerProvider, useLedger } from "@/lib/ledger";
+
 import { DialogProvider } from "./DialogProvider";
 import { MainNav } from "./navigation/MainNav";
 
