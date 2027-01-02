@@ -5,6 +5,7 @@ import { and, asc, count, eq, gte, inArray, lt } from "drizzle-orm";
 
 import { toCategory, toTx } from "@/db/queries";
 import { bankLines, categories, receipts, taxYearChecklist, taxYearReviews, transactions } from "@/db/schema";
+import { TAX_CHECKLIST_ITEMS } from "@/lib/tax/checklist";
 
 import { db } from "@/db";
 
@@ -16,11 +17,48 @@ export type TaxDashboardRecords = {
 	checklist: (typeof taxYearChecklist.$inferSelect)[];
 };
 
+export const ensureTaxYearReview = async (financialYear: number) => {
+	await db
+		.insert(taxYearReviews)
+		.values({
+			financialYear,
+			status: "in_progress",
+		})
+		.onConflictDoNothing();
+
+	const [review] = await db
+		.select()
+		.from(taxYearReviews)
+		.where(eq(taxYearReviews.financialYear, financialYear))
+		.limit(1);
+
+	if (!review) {
+		throw new Error("Unable to initialise tax year review.");
+	}
+
+	await db
+		.insert(taxYearChecklist)
+		.values(
+			TAX_CHECKLIST_ITEMS.map((item) => ({
+				reviewId: review.id,
+				key: item.key,
+				title: item.title,
+				description: item.description,
+				sortOrder: item.sortOrder,
+			})),
+		)
+		.onConflictDoNothing();
+
+	return review;
+};
+
 export const getTaxDashboardRecords = async (financialYear: number): Promise<TaxDashboardRecords> => {
+  const review = await ensureTaxYearReview(financialYear);
+
 	const start = `${financialYear}-07-01`;
 	const endExclusive = `${financialYear + 1}-07-01`;
 
-	const [tx, cats, bank, reviewRows] = await Promise.all([
+	const [tx, cats, bank] = await Promise.all([
 		db
 			.select()
 			.from(transactions)
@@ -34,7 +72,6 @@ export const getTaxDashboardRecords = async (financialYear: number): Promise<Tax
 			.from(bankLines)
 			.where(and(gte(bankLines.date, start), lt(bankLines.date, endExclusive), eq(bankLines.status, "open"))),
 
-		db.select().from(taxYearReviews).where(eq(taxYearReviews.financialYear, financialYear)).limit(1),
 	]);
 
 	const categoryList = cats.map(toCategory);
@@ -80,8 +117,6 @@ export const getTaxDashboardRecords = async (financialYear: number): Promise<Tax
 			category: row.categoryId != null ? categoryById.get(row.categoryId) : undefined,
 		};
 	});
-
-	const review = reviewRows[0] ?? null;
 
 	const checklist = review
 		? await db

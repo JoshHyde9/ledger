@@ -15,7 +15,7 @@ export const TaxView = async ({ searchParams }: TaxPageProps) => {
 
 	const { selectedYear, financialYear, options } = getTaxFinancialYearSelection(params.year);
 
-  const data = await getTaxDashboardData(selectedYear);
+	const data = await getTaxDashboardData(selectedYear);
 
 	return (
 		<main className="container mx-auto max-w-7xl px-4 py-8">
@@ -29,7 +29,12 @@ export const TaxView = async ({ searchParams }: TaxPageProps) => {
 				<TaxYearSelector value={selectedYear} options={options} />
 			</div>
 
-			<TaxDashboard summary={data.summary} openBankLines={data.openBankLines} gstRegistered={data.gstRegistered} />
+			<TaxDashboard
+				summary={data.summary}
+				openBankLines={data.openBankLines}
+				checklist={data.checklist}
+				gstRegistered={data.gstRegistered}
+			/>
 		</main>
 	);
 };

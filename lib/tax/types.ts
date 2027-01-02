@@ -60,3 +60,13 @@ export type TaxCalculationOptions = {
 export type TaxTransaction = Tx & {
 	category?: Category;
 };
+
+export type ChecklistItem = {
+	id: number;
+	key: string;
+	title: string;
+	description: string;
+	completed: boolean;
+	completedAt: Date | null;
+	notes: string | null;
+};

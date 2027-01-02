@@ -1,9 +1,12 @@
-import type { TaxYearSummary } from "@/lib/tax/types";
+import type { ChecklistItem, TaxYearSummary } from "@/lib/tax/types";
+
+import { TaxPreparationChecklist } from "@/components/tax/TaxPreparationChecklist";
 
 type TaxDashboardProps = {
 	summary: TaxYearSummary;
 	openBankLines: number;
 	gstRegistered: boolean;
+	checklist: ChecklistItem[];
 };
 
 const currency = new Intl.NumberFormat("en-AU", {
@@ -14,7 +17,7 @@ const currency = new Intl.NumberFormat("en-AU", {
 
 const money = (value: number) => currency.format(value);
 
-export const TaxDashboard = ({ summary, openBankLines, gstRegistered }: TaxDashboardProps) => {
+export const TaxDashboard = ({ summary, openBankLines, gstRegistered, checklist }: TaxDashboardProps) => {
 	return (
 		<div className="space-y-6">
 			{/* Financial overview */}
@@ -48,6 +51,9 @@ export const TaxDashboard = ({ summary, openBankLines, gstRegistered }: TaxDashb
 				<TaxReadinessCard summary={summary} openBankLines={openBankLines} />
 			</section>
 
+			{/* Checklist */}
+			<TaxPreparationChecklist items={checklist} />
+
 			{/* Deduction categories */}
 			<ExpenseCategoryCard summary={summary} />
 
@@ -55,9 +61,9 @@ export const TaxDashboard = ({ summary, openBankLines, gstRegistered }: TaxDashb
 			{gstRegistered && <GSTSummaryCard summary={summary} />}
 		</div>
 	);
-}
+};
 
-function SummaryCard({
+const SummaryCard = ({
 	title,
 	value,
 	description,
@@ -67,7 +73,7 @@ function SummaryCard({
 	value: string;
 	description: string;
 	positive?: boolean;
-}) {
+}) => {
 	return (
 		<div className="rounded-xl border bg-card p-5">
 			<p className="text-sm text-muted-foreground">{title}</p>
@@ -83,7 +89,7 @@ function SummaryCard({
 			<p className="mt-1 text-xs text-muted-foreground">{description}</p>
 		</div>
 	);
-}
+};
 
 function IncomeExpenseCard({ summary }: { summary: TaxYearSummary }) {
 	const max = Math.max(summary.income.gross, summary.expenses.gross, 1);
