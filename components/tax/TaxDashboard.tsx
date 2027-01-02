@@ -2,6 +2,9 @@ import type { ChecklistItem, TaxYearSummary } from "@/lib/tax/types";
 
 import { TaxPreparationChecklist } from "@/components/tax/TaxPreparationChecklist";
 
+import { statusStyles } from "@/lib/styles";
+import { cn } from "@/lib/utils";
+
 type TaxDashboardProps = {
 	summary: TaxYearSummary;
 	openBankLines: number;
@@ -78,11 +81,7 @@ const SummaryCard = ({
 		<div className="rounded-xl border bg-card p-5">
 			<p className="text-sm text-muted-foreground">{title}</p>
 
-			<p
-				className={`mt-2 text-2xl font-semibold tracking-tight tabular-nums ${
-					positive ? "text-emerald-600 dark:text-emerald-400" : ""
-				}`}
-			>
+			<p className={cn("mt-2 text-2xl font-semibold tracking-tight tabular-nums", positive && statusStyles.pos)}>
 				{value}
 			</p>
 
@@ -91,7 +90,7 @@ const SummaryCard = ({
 	);
 };
 
-function IncomeExpenseCard({ summary }: { summary: TaxYearSummary }) {
+const IncomeExpenseCard = ({ summary }: { summary: TaxYearSummary }) => {
 	const max = Math.max(summary.income.gross, summary.expenses.gross, 1);
 
 	const incomeWidth = (summary.income.gross / max) * 100;
@@ -123,9 +122,19 @@ function IncomeExpenseCard({ summary }: { summary: TaxYearSummary }) {
 			</div>
 		</div>
 	);
-}
+};
 
-function ComparisonBar({ label, value, width, color }: { label: string; value: number; width: number; color: string }) {
+const ComparisonBar = ({
+	label,
+	value,
+	width,
+	color,
+}: {
+	label: string;
+	value: number;
+	width: number;
+	color: string;
+}) => {
 	return (
 		<div className="space-y-2">
 			<div className="flex items-center justify-between gap-4">
@@ -134,13 +143,13 @@ function ComparisonBar({ label, value, width, color }: { label: string; value: n
 			</div>
 
 			<div className="h-2.5 overflow-hidden rounded-full bg-muted">
-				<div className={`h-full rounded-full ${color}`} style={{ width: `${width}%` }} />
+				<div className={cn("h-full rounded-full", color)} style={{ width: `${width}%` }} />
 			</div>
 		</div>
 	);
-}
+};
 
-function TaxReadinessCard({ summary, openBankLines }: { summary: TaxYearSummary; openBankLines: number }) {
+const TaxReadinessCard = ({ summary, openBankLines }: { summary: TaxYearSummary; openBankLines: number }) => {
 	const checks = [
 		{
 			label: "Expense categorisation",
@@ -178,7 +187,7 @@ function TaxReadinessCard({ summary, openBankLines }: { summary: TaxYearSummary;
 				{checks.map((check) => (
 					<div
 						key={check.label}
-						className={`h-2 flex-1 rounded-full ${check.complete ? "bg-emerald-500" : "bg-amber-500"}`}
+						className={cn("h-2 flex-1 rounded-full", check.complete ? "bg-emerald-500" : "bg-amber-500")}
 					/>
 				))}
 			</div>
@@ -212,23 +221,23 @@ function TaxReadinessCard({ summary, openBankLines }: { summary: TaxYearSummary;
 			</p>
 		</div>
 	);
-}
+};
 
-function StatusBadge({ complete }: { complete: boolean }) {
+const StatusBadge = ({ complete }: { complete: boolean }) => {
 	return (
 		<span
-			className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
-				complete
-					? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-					: "bg-amber-500/10 text-amber-700 dark:text-amber-400"
-			}`}
+			className={cn(
+				"shrink-0 rounded-full px-2.5 py-1 text-xs font-medium",
+				complete ? "bg-emerald-500/10" : "bg-amber-500/10",
+				complete ? statusStyles.pos : statusStyles.warn,
+			)}
 		>
 			{complete ? "Complete" : "Review"}
 		</span>
 	);
-}
+};
 
-function ExpenseCategoryCard({ summary }: { summary: TaxYearSummary }) {
+const ExpenseCategoryCard = ({ summary }: { summary: TaxYearSummary }) => {
 	const categories = [...summary.categories]
 		.filter((category) => category.deductibleAmount > 0)
 		.sort((a, b) => b.deductibleAmount - a.deductibleAmount);
@@ -275,9 +284,9 @@ function ExpenseCategoryCard({ summary }: { summary: TaxYearSummary }) {
 			)}
 		</div>
 	);
-}
+};
 
-function GSTSummaryCard({ summary }: { summary: TaxYearSummary }) {
+const GSTSummaryCard = ({ summary }: { summary: TaxYearSummary }) => {
 	const netGST = summary.income.gst - summary.expenses.gst;
 
 	return (
@@ -300,10 +309,14 @@ function GSTSummaryCard({ summary }: { summary: TaxYearSummary }) {
 
 				<div>
 					<p className="text-sm text-muted-foreground">Net GST position</p>
-					<p className="mt-1 text-xl font-semibold tabular-nums">{money(netGST)}</p>
+					<p
+						className={cn("mt-1 text-xl font-semibold tabular-nums", netGST >= 0 ? statusStyles.pos : statusStyles.neg)}
+					>
+						{money(netGST)}
+					</p>
 					<p className="mt-1 text-xs text-muted-foreground">{netGST >= 0 ? "Net payable" : "Net refundable"}</p>
 				</div>
 			</div>
 		</div>
 	);
-}
+};
