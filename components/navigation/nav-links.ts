@@ -2,6 +2,7 @@ import {
 	ArrowLeftRight,
 	Calculator,
 	ChartNoAxesCombined,
+	FileCheck,
 	Landmark,
 	LayoutDashboard,
 	ReceiptText,
@@ -34,6 +35,11 @@ export const navigation = [
 		name: "Reports",
 		href: "/reports",
 		icon: ChartNoAxesCombined,
+	},
+	{
+		name: "Tax Time",
+		href: "/tax",
+		icon: FileCheck,
 	},
 	{
 		name: "Transfers",
