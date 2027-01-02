@@ -17,6 +17,8 @@ import {
 
 export const txType = pgEnum("tx_type", ["inv", "bill"]);
 export const bankStatus = pgEnum("bank_status", ["open", "rec", "ign"]);
+export const taxReviewStatus = pgEnum("tax_review_status", ["in_progress", "ready", "finalised"]);
+export const taxAssetMethod = pgEnum("tax_asset_method", ["prime_cost", "diminishing_value"]);
 
 // Money is stored as numeric(12,2) and read back as a JS number; dates are plain YYYY-MM-DD strings
 const money = (name: string) => numeric(name, { precision: 12, scale: 2, mode: "number" });
@@ -107,4 +109,89 @@ export const settings = pgTable("settings", {
 	gstRegistered: boolean("gst_registered").notNull().default(true),
 	taxRate: numeric("tax_rate", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
 	superRate: numeric("super_rate", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
+});
+
+/*
+/* Tax Time
+*/
+
+// One review per Australian financial year
+export const taxYearReviews = pgTable("tax_year_reviews", {
+  id: serial("id").primaryKey(),
+  financialYear: integer("financial_year").notNull().unique(), // Starting calendar year, e.g. 2026 = FY2026-27.
+  status: taxReviewStatus("status").notNull().default("in_progress"),
+  notes: text("notes").notNull().default(""),
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  finalisedAt: timestamp("finalised_at"),
+});
+
+// Individual tasks associated with a financial-year review.
+export const taxYearChecklist = pgTable(
+  "tax_year_checklist",
+  {
+    id: serial("id").primaryKey(),
+    reviewId: integer("review_id")
+      .notNull()
+      .references(() => taxYearReviews.id, { onDelete: "cascade" }),
+    key: text("key").notNull(), // Stable identifier, e.g. "review-income".
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    sortOrder: integer("sort_order").notNull().default(0),
+    completed: boolean("completed").notNull().default(false),
+    completedAt: timestamp("completed_at"),
+    notes: text("notes").notNull().default(""),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("tax_year_checklist_review_key_unique").on(
+      t.reviewId,
+      t.key,
+    ),
+  ],
+);
+
+// Business assets that may require depreciation treatment.
+export const taxAssets = pgTable("tax_assets", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  txId: integer("tx_id").references(() => transactions.id, { // Optional link to the original purchase in Ledger.
+    onDelete: "set null",
+  }),
+  purchaseDate: day("purchase_date").notNull(),
+  cost: money("cost").notNull(),   // Recorded purchase amount; tax cost base is calculated separately.
+  businessUsePercent: numeric("business_use_percent", {   // Percentage used for business purposes (0-100).
+    precision: 5,
+    scale: 2,
+    mode: "number",
+  }).notNull().default(100),
+  depreciationMethod: taxAssetMethod("depreciation_method")
+    .notNull()
+    .default("prime_cost"),
+  effectiveLife: numeric("effective_life", {   // Effective life in years, where applicable.
+    precision: 5,
+    scale: 2,
+    mode: "number",
+  }),
+  disposedAt: day("disposed_at"),
+  disposalProceeds: money("disposal_proceeds"),
+  notes: text("notes").notNull().default(""),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Immutable record of a completed financial-year calculation.
+export const taxYearSnapshots = pgTable("tax_year_snapshots", {
+  id: serial("id").primaryKey(),
+  reviewId: integer("review_id")
+    .notNull()
+    .references(() => taxYearReviews.id, { onDelete: "restrict" })
+    .unique(),
+  calculationVersion: integer("calculation_version").notNull().default(1), // Version of the calculation rules used.
+  data: jsonb("data")
+    .$type<Record<string, unknown>>()
+    .notNull(),   // Frozen financial-year figures and supporting summaries.
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });

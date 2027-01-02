@@ -13,6 +13,7 @@
     "start:docker": "docker compose --env-file .env -f docker-compose.yaml up --build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun run scripts/migrate.ts",
+    "db:migrate:dev": "bun --env-file=.env.dev run scripts/migrate.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

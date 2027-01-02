@@ -22,7 +22,7 @@ import { bankLines, categories, invoiceEmails, receipts, settings, transactions 
 type Q = { select: typeof db.select };
 type NewTx = Omit<Tx, "id" | "ref" | "paid" | "paidDate">;
 
-const toTx = (r: typeof transactions.$inferSelect): Tx => ({
+export const toTx = (r: typeof transactions.$inferSelect): Tx => ({
 	id: r.id,
 	type: r.type,
 	ref: r.ref,
@@ -38,6 +38,7 @@ const toTx = (r: typeof transactions.$inferSelect): Tx => ({
 	customer: r.customer ?? undefined,
 	categoryId: r.categoryId ?? undefined,
 });
+
 const toBank = (r: typeof bankLines.$inferSelect): BankLine => ({
 	id: r.id,
 	date: r.date,
@@ -50,7 +51,7 @@ const toBank = (r: typeof bankLines.$inferSelect): BankLine => ({
 	transferredOn: r.transferredOn ?? undefined,
 });
 
-const toCategory = (r: typeof categories.$inferSelect): Category => ({
+export const toCategory = (r: typeof categories.$inferSelect): Category => ({
 	id: r.id,
 	name: r.name,
 	ato: r.ato,
