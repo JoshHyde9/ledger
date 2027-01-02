@@ -38,6 +38,17 @@ on a clean, responsive interface and straightforward record keeping.
 - View a GST summary and estimated GST position.
 - Provide a BAS calculation view for GST-registered businesses.
 
+### Tax Time
+
+- View a dedicated Tax Time dashboard for a selected Australian financial year.
+- Switch between available financial years.
+- Review gross income, expenses, accounting profit and estimated taxable profit.
+- View expense totals grouped by ATO tax categories.
+- See tax-record readiness indicators, including missing categories and receipts.
+- Track preparation progress with a persistent, financial-year-specific checklist.
+- Mark checklist tasks complete and record notes against individual tasks.
+- View GST collected and paid summaries when registered for GST.
+
 ### Dashboard & reporting
 
 - View an at-a-glance business dashboard.
@@ -127,7 +138,6 @@ The following are potential future enhancements and should not be
 considered available features unless implemented in your checkout:
 
 - Quotes and quote-to-invoice conversion
-- Recurring invoices and automated payment reminders
 - Customer statements and payment recording
 - Cash-flow forecasting
 - More complete BAS workflows and lodgement preparation
